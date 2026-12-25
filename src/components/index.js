@@ -6,6 +6,7 @@ import {
   StyleSheet, Modal,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 
 // ─── Card ────────────────────────────────────────────────────────────────────
@@ -24,6 +25,7 @@ export function Card({ children, style, onPress }) {
 
 // ─── StatusBadge ─────────────────────────────────────────────────────────────
 export function StatusBadge({ status }) {
+  const { t } = useI18n();
   const config = {
     answered: { label: 'Yanıtlandı', bg: '#ECFDF5', color: colors.success },
     pending:  { label: 'Bekliyor',   bg: '#FFF7ED', color: colors.warning },
@@ -33,7 +35,7 @@ export function StatusBadge({ status }) {
 
   return (
     <View style={[styles.badge, { backgroundColor: config.bg }]}>
-      <Text style={[styles.badgeText, { color: config.color }]}>{config.label}</Text>
+      <Text style={[styles.badgeText, { color: config.color }]}>{t(config.label)}</Text>
     </View>
   );
 }
@@ -101,13 +103,14 @@ export function LoadingSpinner({ message }) {
 
 // ─── ErrorState ──────────────────────────────────────────────────────────────
 export function ErrorState({ message, onRetry }) {
+  const { t } = useI18n();
   return (
     <View style={styles.emptyState}>
       <Text style={styles.emptyIcon}>⚠️</Text>
-      <Text style={styles.emptyTitle}>Bir Sorun Oluştu</Text>
-      <Text style={styles.emptySubtitle}>{message || 'Lütfen tekrar deneyin.'}</Text>
+      <Text style={styles.emptyTitle}>{t('Bir Sorun Oluştu')}</Text>
+      <Text style={styles.emptySubtitle}>{message || t('Lütfen tekrar deneyin.')}</Text>
       {onRetry && (
-        <Button title="Tekrar Dene" onPress={onRetry} style={{ marginTop: spacing.md }} />
+        <Button title={t('Tekrar Dene')} onPress={onRetry} style={{ marginTop: spacing.md }} />
       )}
     </View>
   );

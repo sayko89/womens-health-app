@@ -7,13 +7,13 @@ export function notify(title, message = '') {
   else Alert.alert(title, message);
 }
 
-export function confirm(title, message, confirmLabel, onConfirm) {
+export function confirm({ title, message, confirmLabel, cancelLabel, onConfirm }) {
   if (Platform.OS === 'web') {
     if (window.confirm(`${title}\n\n${message}`)) onConfirm();
     return;
   }
   Alert.alert(title, message, [
-    { text: 'İptal', style: 'cancel' },
+    { text: cancelLabel, style: 'cancel' },
     { text: confirmLabel, style: 'destructive', onPress: onConfirm },
   ]);
 }

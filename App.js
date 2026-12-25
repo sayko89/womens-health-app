@@ -10,7 +10,7 @@ import { AppStateProvider, useAppState } from './src/state/AppState';
 // Kayıtlı veri okunmadan ekranlar açılırsa örnek veri bir an görünüp kaybolur.
 function Root() {
   const { ready } = useAppState();
-  return ready ? <AppNavigator /> : <LoadingSpinner message="Yükleniyor..." />;
+  return ready ? <AppNavigator /> : <LoadingSpinner />;
 }
 
 export default function App() {

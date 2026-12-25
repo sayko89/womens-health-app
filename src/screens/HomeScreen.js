@@ -10,6 +10,7 @@ import { useAppState } from '../state/AppState';
 import { summarizeCycle } from '../utils/cycle';
 import { todayISO } from '../utils/date';
 import { notify } from '../utils/dialog';
+import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 
 const modules = [
@@ -62,16 +63,17 @@ const hotlines = [
   { number: '182', title: 'MHRS Randevu', subtitle: 'Hastane ve aile hekimi randevusu', icon: '🏥' },
 ];
 
-const call = (number) =>
-  Linking.openURL(`tel:${number}`).catch(() => notify('Arama başlatılamadı', `Lütfen ${number} numarasını elle arayın.`));
+const call = (number, t) =>
+  Linking.openURL(`tel:${number}`).catch(() => notify(t('Arama başlatılamadı'), t('Lütfen {number} numarasını elle arayın.', { number })));
 
-function cycleSubtitle({ next, daysLeft }) {
-  if (!next) return 'İlk adet gününü işaretleyerek başla';
-  if (daysLeft > 0) return `Sonraki adete yaklaşık ${daysLeft} gün`;
-  return daysLeft === 0 ? 'Adet bugün bekleniyor' : `Beklenen günden ${-daysLeft} gün geçti`;
+function cycleSubtitle({ next, daysLeft }, t) {
+  if (!next) return t('İlk adet gününü işaretleyerek başla');
+  if (daysLeft > 0) return t('Sonraki adete yaklaşık {n} gün', { n: daysLeft });
+  return daysLeft === 0 ? t('Adet bugün bekleniyor') : t('Beklenen günden {n} gün geçti', { n: -daysLeft });
 }
 
 export default function HomeScreen({ navigation }) {
+  const { t } = useI18n();
   const { state } = useAppState();
   const cycle = summarizeCycle(state.periodDays, todayISO());
   const awarenessMonth = new Date().getMonth() === 9;
@@ -86,12 +88,12 @@ export default function HomeScreen({ navigation }) {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>Merhaba 👋</Text>
-            <Text style={styles.tagline}>Sağlığın için buradayız</Text>
+            <Text style={styles.greeting}>{t('Merhaba 👋')}</Text>
+            <Text style={styles.tagline}>{t('Sağlığın için buradayız')}</Text>
           </View>
           <TouchableOpacity
             style={styles.profileBtn}
-            accessibilityLabel="Profil"
+            accessibilityLabel={t('Profil')}
             onPress={() => navigation.navigate('Profile')}
           >
             <Text style={styles.profileEmoji}>👤</Text>
@@ -101,20 +103,20 @@ export default function HomeScreen({ navigation }) {
         {/* Hero Banner */}
         <View style={styles.heroBanner}>
           <View style={styles.heroContent}>
-            <Text style={styles.heroLabel}>{awarenessMonth ? '🎗️ Meme Kanseri Farkındalık Ayı' : '🎗️ Kanser Farkındalığı'}</Text>
-            <Text style={styles.heroTitle}>Erken teşhis{'\n'}hayat kurtarır.</Text>
+            <Text style={styles.heroLabel}>{awarenessMonth ? t('🎗️ Meme Kanseri Farkındalık Ayı') : t('🎗️ Kanser Farkındalığı')}</Text>
+            <Text style={styles.heroTitle}>{t('Erken teşhis\nhayat kurtarır.')}</Text>
             <TouchableOpacity
               style={styles.heroButton}
               onPress={() => navigation.navigate('Education')}
             >
-              <Text style={styles.heroButtonText}>Daha Fazla Bilgi →</Text>
+              <Text style={styles.heroButtonText}>{t('Daha Fazla Bilgi →')}</Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.heroIllustration}>🌸</Text>
         </View>
 
         {/* Modules Grid */}
-        <Text style={styles.sectionTitle}>Modüller</Text>
+        <Text style={styles.sectionTitle}>{t('Modüller')}</Text>
         <TouchableOpacity
           style={[styles.cycleCard, shadows.card]}
           activeOpacity={0.82}
@@ -122,8 +124,8 @@ export default function HomeScreen({ navigation }) {
         >
           <Text style={styles.cycleIcon}>🌙</Text>
           <View style={styles.emergencyTextBlock}>
-            <Text style={styles.cycleTitle}>Döngü Takibi</Text>
-            <Text style={styles.moduleSubtitle}>{cycleSubtitle(cycle)}</Text>
+            <Text style={styles.cycleTitle}>{t('Döngü Takibi')}</Text>
+            <Text style={styles.moduleSubtitle}>{cycleSubtitle(cycle, t)}</Text>
           </View>
           <Text style={styles.cycleArrow}>›</Text>
         </TouchableOpacity>
@@ -136,19 +138,19 @@ export default function HomeScreen({ navigation }) {
               onPress={() => navigation.navigate(m.tab)}
             >
               <Text style={styles.moduleIcon}>{m.icon}</Text>
-              <Text style={[styles.moduleTitle, { color: m.color }]}>{m.title}</Text>
-              <Text style={styles.moduleSubtitle}>{m.subtitle}</Text>
+              <Text style={[styles.moduleTitle, { color: m.color }]}>{t(m.title)}</Text>
+              <Text style={styles.moduleSubtitle}>{t(m.subtitle)}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Quick Tips */}
-        <Text style={styles.sectionTitle}>Günün İpuçları</Text>
+        <Text style={styles.sectionTitle}>{t('Günün İpuçları')}</Text>
         <View style={styles.tipsCard}>
           {quickTips.map((tip, i) => (
             <View key={i} style={[styles.tipRow, i < quickTips.length - 1 && styles.tipBorder]}>
               <Text style={styles.tipIcon}>{tip.icon}</Text>
-              <Text style={styles.tipText}>{tip.text}</Text>
+              <Text style={styles.tipText}>{t(tip.text)}</Text>
             </View>
           ))}
         </View>
@@ -160,15 +162,15 @@ export default function HomeScreen({ navigation }) {
             style={[styles.emergencyCard, !h.urgent && styles.hotlineCard]}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel={`${h.title}, ${h.number} numarasını ara`}
-            onPress={() => call(h.number)}
+            accessibilityLabel={t('{title}, {number} numarasını ara', { title: t(h.title), number: h.number })}
+            onPress={() => call(h.number, t)}
           >
             <Text style={styles.emergencyIcon}>{h.icon}</Text>
             <View style={styles.emergencyTextBlock}>
-              <Text style={[styles.emergencyTitle, !h.urgent && { color: colors.text }]}>{h.title} · {h.number}</Text>
-              <Text style={styles.emergencySubtitle}>{h.subtitle}</Text>
+              <Text style={[styles.emergencyTitle, !h.urgent && { color: colors.text }]}>{t(h.title)} · {h.number}</Text>
+              <Text style={styles.emergencySubtitle}>{t(h.subtitle)}</Text>
             </View>
-            <Text style={[styles.emergencyArrow, !h.urgent && { color: colors.textSecondary }]}>Ara</Text>
+            <Text style={[styles.emergencyArrow, !h.urgent && { color: colors.textSecondary }]}>{t('Ara')}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>

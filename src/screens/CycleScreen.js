@@ -5,20 +5,22 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { symptomOptions } from '../data/mockData';
 import { useAppState } from '../state/AppState';
+import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 import { DEFAULT_CYCLE, summarizeCycle } from '../utils/cycle';
-import { MONTHS, formatDate, monthGrid, todayISO } from '../utils/date';
+import { formatDayMonth, formatMonth, monthGrid, todayISO } from '../utils/date';
 import { Button, CategoryChip, Notice, SectionHeader } from '../components';
 
 const WEEKDAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
-function headline({ next, daysLeft }) {
-  if (!next) return 'Henüz kayıt yok';
-  if (daysLeft > 0) return `Yaklaşık ${daysLeft} gün kaldı`;
-  return daysLeft === 0 ? 'Bugün bekleniyor' : `${-daysLeft} gün gecikti`;
+function headline({ next, daysLeft }, t) {
+  if (!next) return t('Henüz kayıt yok');
+  if (daysLeft > 0) return t('Yaklaşık {n} gün kaldı', { n: daysLeft });
+  return daysLeft === 0 ? t('Bugün bekleniyor') : t('{n} gün gecikti', { n: -daysLeft });
 }
 
 export default function CycleScreen() {
+  const { t, date, lang } = useI18n();
   const { state, update } = useAppState();
   const { periodDays, symptoms } = state;
   const today = todayISO();
@@ -57,18 +59,18 @@ export default function CycleScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* Özet */}
         <View style={styles.summary}>
-          <Text style={styles.summaryLabel}>SONRAKİ ADET</Text>
-          <Text style={styles.summaryTitle}>{headline(cycle)}</Text>
+          <Text style={styles.summaryLabel}>{t('SONRAKİ ADET')}</Text>
+          <Text style={styles.summaryTitle}>{headline(cycle, t)}</Text>
           <Text style={styles.summaryText}>
             {cycle.next
-              ? `Tahmini ${formatDate(cycle.next)} · Döngünün ${cycle.cycleDay}. günü`
-              : 'Takvimden adet günlerini işaretle, tahmin burada görünsün.'}
+              ? t('Tahmini {date} · Döngünün {n}. günü', { date: date(cycle.next), n: cycle.cycleDay })
+              : t('Takvimden adet günlerini işaretle, tahmin burada görünsün.')}
           </Text>
           {cycle.next && (
             <Text style={styles.summaryText}>
               {cycle.average
-                ? `Ortalama döngün ${cycle.average} gün`
-                : `Henüz tek kayıt var, ${DEFAULT_CYCLE} gün varsayıldı`}
+                ? t('Ortalama döngün {n} gün', { n: cycle.average })
+                : t('Henüz tek kayıt var, {n} gün varsayıldı', { n: DEFAULT_CYCLE })}
             </Text>
           )}
         </View>
@@ -76,21 +78,21 @@ export default function CycleScreen() {
         {/* Takvim */}
         <View style={[styles.card, shadows.card]}>
           <View style={styles.monthRow}>
-            <TouchableOpacity onPress={() => shiftMonth(-1)} style={styles.monthBtn} accessibilityLabel="Önceki ay">
+            <TouchableOpacity onPress={() => shiftMonth(-1)} style={styles.monthBtn} accessibilityLabel={t('Önceki ay')}>
               <Text style={styles.monthArrow}>‹</Text>
             </TouchableOpacity>
-            <Text style={styles.monthTitle}>{MONTHS[month.m]} {month.y}</Text>
+            <Text style={styles.monthTitle}>{formatMonth(month.y, month.m, lang)}</Text>
             <TouchableOpacity
               onPress={() => shiftMonth(1)}
               disabled={isCurrentMonth}
               style={[styles.monthBtn, isCurrentMonth && styles.faded]}
-              accessibilityLabel="Sonraki ay"
+              accessibilityLabel={t('Sonraki ay')}
             >
               <Text style={styles.monthArrow}>›</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.grid}>
-            {WEEKDAYS.map((d) => <Text key={d} style={styles.weekday}>{d}</Text>)}
+            {WEEKDAYS.map((d) => <Text key={d} style={styles.weekday}>{t(d)}</Text>)}
             {monthGrid(month.y, month.m).map((iso, i) => {
               if (!iso) return <View key={`b${i}`} style={styles.cell} />;
               const marked = periodDays.includes(iso);
@@ -101,7 +103,7 @@ export default function CycleScreen() {
                   style={styles.cell}
                   disabled={future}
                   onPress={() => setSelected(iso)}
-                  accessibilityLabel={`${formatDate(iso)}${marked ? ', adet günü' : ''}`}
+                  accessibilityLabel={marked ? `${date(iso)}, ${t('adet günü')}` : date(iso)}
                   accessibilityState={{ selected: iso === selected }}
                 >
                   <View style={[
@@ -128,51 +130,51 @@ export default function CycleScreen() {
           </View>
           <View style={styles.legend}>
             <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
-            <Text style={styles.legendText}>Adet</Text>
+            <Text style={styles.legendText}>{t('Adet')}</Text>
             <View style={[styles.legendDot, { backgroundColor: colors.secondary }]} />
-            <Text style={styles.legendText}>Belirti</Text>
+            <Text style={styles.legendText}>{t('Belirti')}</Text>
             <View style={[styles.legendDot, styles.dayNext]} />
-            <Text style={styles.legendText}>Tahmin</Text>
+            <Text style={styles.legendText}>{t('Tahmin')}</Text>
           </View>
         </View>
 
         {/* Seçili gün */}
-        <SectionHeader title={formatDate(selected)} />
+        <SectionHeader title={date(selected)} />
         <Button
-          title={isPeriod ? 'Adet işaretini kaldır' : 'Adet günü olarak işaretle'}
+          title={isPeriod ? t('Adet işaretini kaldır') : t('Adet günü olarak işaretle')}
           variant={isPeriod ? 'outline' : 'primary'}
           onPress={togglePeriod}
         />
-        <Text style={styles.label}>Belirtiler</Text>
+        <Text style={styles.label}>{t('Belirtiler')}</Text>
         <View style={styles.chips}>
           {symptomOptions.map((s) => (
-            <CategoryChip key={s} label={s} selected={daySymptoms.includes(s)} onPress={() => toggleSymptom(s)} />
+            <CategoryChip key={s} label={t(s)} selected={daySymptoms.includes(s)} onPress={() => toggleSymptom(s)} />
           ))}
         </View>
 
         {/* Geçmiş döngüler */}
-        <SectionHeader title="Geçmiş Döngüler" />
+        <SectionHeader title={t('Geçmiş Döngüler')} />
         <View style={[styles.card, shadows.card]}>
           {cycle.cycles.length === 0
-            ? <Text style={styles.muted}>En az iki adet kaydı olunca döngü uzunlukların burada çizilir.</Text>
+            ? <Text style={styles.muted}>{t('En az iki adet kaydı olunca döngü uzunlukların burada çizilir.')}</Text>
             : cycle.cycles.map((c) => (
                 <View key={c.start} style={styles.barRow}>
-                  <Text style={styles.barLabel}>{formatDate(c.start).replace(/ \d{4}$/, '')}</Text>
+                  <Text style={styles.barLabel}>{formatDayMonth(c.start, lang)}</Text>
                   <View style={styles.barTrack}>
                     <View style={[styles.bar, { width: `${(c.length / longest) * 100}%` }]} />
                   </View>
-                  <Text style={styles.barValue}>{c.length} gün</Text>
+                  <Text style={styles.barValue}>{t('{n} gün', { n: c.length })}</Text>
                 </View>
               ))}
         </View>
 
         {cycle.outOfRange && (
           <Notice icon="🩺" style={styles.notice}>
-            Ortalama döngün 21-35 gün aralığının dışında. Bu tek başına hastalık demek değil, ama bir doktora danışman iyi olur.
+            {t('Ortalama döngün 21-35 gün aralığının dışında. Bu tek başına hastalık demek değil, ama bir doktora danışman iyi olur.')}
           </Notice>
         )}
         <Notice style={styles.notice}>
-          Tahmin yalnızca geçmiş kayıtların ortalamasıdır. Doğum kontrolü ya da gebelik planlaması için kullanma.
+          {t('Tahmin yalnızca geçmiş kayıtların ortalamasıdır. Doğum kontrolü ya da gebelik planlaması için kullanma.')}
         </Notice>
       </ScrollView>
     </SafeAreaView>
@@ -219,7 +221,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   muted: { ...typography.body, color: colors.textSecondary },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 6 },
-  barLabel: { ...typography.bodySmall, color: colors.textSecondary, width: 74 },
+  barLabel: { ...typography.bodySmall, color: colors.textSecondary, width: 94 },
   barTrack: { flex: 1, height: 12, borderRadius: 6, backgroundColor: colors.primaryLight, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: 6, backgroundColor: colors.primary },
   barValue: { ...typography.label, color: colors.text, width: 52, textAlign: 'right' },

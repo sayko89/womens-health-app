@@ -8,8 +8,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import useCountdown from '../hooks/useCountdown';
 import { useAppState } from '../state/AppState';
+import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
-import { formatDate, todayISO } from '../utils/date';
+import { todayISO } from '../utils/date';
 import { formatTime } from '../utils/format';
 import { notify } from '../utils/dialog';
 import { cancelTimerEnd, scheduleTimerEnd } from '../utils/notifications';
@@ -25,6 +26,7 @@ const MAX_MINUTES = 24 * 60;
 const RING = 2 * Math.PI * 86;
 
 export default function TimerScreen() {
+  const { t, date } = useI18n();
   const { state, update } = useAppState();
   const history = state.timers;
   const [showModal, setShowModal] = useState(false);
@@ -42,7 +44,7 @@ export default function TimerScreen() {
   const { timer, running, start, pause, resume, reset, stop } = useCountdown(({ label, total }) => {
     pending.current = Promise.resolve(null);
     addHistory(label, total, true);
-    notify('⏰ Süre Doldu!', label);
+    notify(t('⏰ Süre Doldu!'), t(label));
   });
   const timeLeft = timer?.left ?? 0;
 
@@ -50,7 +52,7 @@ export default function TimerScreen() {
   const setReminder = (label, seconds) => {
     pending.current = pending.current.then(async (id) => {
       await cancelTimerEnd(id);
-      return label && state.settings.reminders ? scheduleTimerEnd(label, seconds) : null;
+      return label && state.settings.reminders ? scheduleTimerEnd({ title: t('⏰ Süre Doldu!'), body: t(label), channelName: t('Zamanlayıcılar'), seconds }) : null;
     });
   };
 
@@ -71,9 +73,9 @@ export default function TimerScreen() {
   const closeModal = () => { setShowModal(false); setError(''); };
   const handleCustomStart = () => {
     const mins = Number(customMinutes);
-    if (!customLabel.trim()) { setError('Hatırlatıcı adı girin.'); return; }
+    if (!customLabel.trim()) { setError(t('Hatırlatıcı adı girin.')); return; }
     if (!Number.isInteger(mins) || mins < 1 || mins > MAX_MINUTES) {
-      setError(`Süre 1 ile ${MAX_MINUTES} dakika arasında tam sayı olmalı.`);
+      setError(t('Süre 1 ile {max} dakika arasında tam sayı olmalı.', { max: MAX_MINUTES }));
       return;
     }
     begin(customLabel.trim(), mins * 60);
@@ -86,8 +88,8 @@ export default function TimerScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>⏱️ Hatırlatıcı</Text>
-          <Text style={styles.headerSub}>İlaç, randevu ve sağlık takibi</Text>
+          <Text style={styles.headerTitle}>{t('⏱️ Hatırlatıcı')}</Text>
+          <Text style={styles.headerSub}>{t('İlaç, randevu ve sağlık takibi')}</Text>
         </View>
 
         {/* Timer Ring */}
@@ -107,30 +109,30 @@ export default function TimerScreen() {
             </Svg>
             <Text style={styles.timeText}>{formatTime(timeLeft)}</Text>
             <Text style={styles.timeLabel} numberOfLines={1}>
-              {!timer ? 'Hazır' : running ? timer.label : `⏸ ${timer.label}`}
+              {!timer ? t('Hazır') : `${running ? '' : '⏸ '}${t(timer.label)}`}
             </Text>
           </View>
 
           {/* Controls */}
           <View style={styles.controls}>
             {!timer ? (
-              <Button title="Özel Zamanlayıcı +" onPress={() => setShowModal(true)} />
+              <Button title={t('Özel Zamanlayıcı +')} onPress={() => setShowModal(true)} />
             ) : (
               <View style={styles.controlRow}>
                 <TouchableOpacity style={styles.controlBtn} onPress={handleReset}>
                   <Text style={styles.controlBtnText}>↺</Text>
-                  <Text style={styles.controlBtnLabel}>Sıfırla</Text>
+                  <Text style={styles.controlBtnLabel}>{t('Sıfırla')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.mainControlBtn, running && styles.pauseBtn]}
                   onPress={toggle}
-                  accessibilityLabel={running ? 'Duraklat' : 'Devam et'}
+                  accessibilityLabel={running ? t('Duraklat') : t('Devam et')}
                 >
                   <Text style={styles.mainControlText}>{running ? '⏸' : '▶'}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.controlBtn} onPress={handleStop}>
                   <Text style={styles.controlBtnText}>⏹</Text>
-                  <Text style={styles.controlBtnLabel}>Durdur</Text>
+                  <Text style={styles.controlBtnLabel}>{t('Durdur')}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -138,7 +140,7 @@ export default function TimerScreen() {
         </View>
 
         {/* Presets */}
-        <SectionHeader title="Hızlı Başlat" />
+        <SectionHeader title={t('Hızlı Başlat')} />
         <View style={styles.presets}>
           {PRESET_TIMERS.map(preset => (
             <TouchableOpacity
@@ -148,21 +150,21 @@ export default function TimerScreen() {
               activeOpacity={0.8}
             >
               <Text style={styles.presetIcon}>{preset.icon}</Text>
-              <Text style={styles.presetLabel}>{preset.name} ({preset.seconds / 60} dk)</Text>
+              <Text style={styles.presetLabel}>{t('{name} ({n} dk)', { name: t(preset.name), n: preset.seconds / 60 })}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* History */}
-        <SectionHeader title={`Geçmiş (${history.length})`} />
+        <SectionHeader title={t('Geçmiş ({n})', { n: history.length })} />
         <View style={styles.historyList}>
-          {history.length === 0 && <Text style={styles.headerSub}>Tamamlanan zamanlayıcılar burada görünür.</Text>}
+          {history.length === 0 && <Text style={styles.headerSub}>{t('Tamamlanan zamanlayıcılar burada görünür.')}</Text>}
           {history.slice(0, 5).map(item => (
             <View key={item.id} style={styles.historyItem}>
               <View style={[styles.historyDot, { backgroundColor: item.completed ? colors.success : colors.warning }]} />
               <View style={styles.historyInfo}>
-                <Text style={styles.historyLabel}>{item.label}</Text>
-                <Text style={styles.historyMeta}>{formatTime(item.duration)} · {formatDate(item.date)}</Text>
+                <Text style={styles.historyLabel}>{t(item.label)}</Text>
+                <Text style={styles.historyMeta}>{formatTime(item.duration)} · {date(item.date)}</Text>
               </View>
               <Text style={styles.historyStatus}>{item.completed ? '✅' : '⚠️'}</Text>
             </View>
@@ -173,31 +175,31 @@ export default function TimerScreen() {
       {/* Custom Timer Modal */}
       <Sheet visible={showModal} onClose={closeModal}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Özel Zamanlayıcı</Text>
-            <TouchableOpacity onPress={closeModal} accessibilityLabel="Kapat">
+            <Text style={styles.modalTitle}>{t('Özel Zamanlayıcı')}</Text>
+            <TouchableOpacity onPress={closeModal} accessibilityLabel={t('Kapat')}>
               <Text style={styles.modalClose}>✕</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.modalBody}>
-            <Text style={styles.inputLabel}>Hatırlatıcı Adı</Text>
+            <Text style={styles.inputLabel}>{t('Hatırlatıcı Adı')}</Text>
             <TextInput
               style={styles.input}
-              placeholder="Örn: İlaç Zamanı"
+              placeholder={t('Örn: İlaç Zamanı')}
               placeholderTextColor={colors.textLight}
               value={customLabel}
               onChangeText={setCustomLabel}
             />
-            <Text style={styles.inputLabel}>Süre (Dakika)</Text>
+            <Text style={styles.inputLabel}>{t('Süre (Dakika)')}</Text>
             <TextInput
               style={styles.input}
-              placeholder="Örn: 30"
+              placeholder={t('Örn: 30')}
               placeholderTextColor={colors.textLight}
               keyboardType="numeric"
               value={customMinutes}
               onChangeText={setCustomMinutes}
             />
             {!!error && <Text style={styles.error}>{error}</Text>}
-            <Button title="Başlat" onPress={handleCustomStart} style={{ marginTop: spacing.lg }} />
+            <Button title={t('Başlat')} onPress={handleCustomStart} style={{ marginTop: spacing.lg }} />
           </View>
       </Sheet>
     </SafeAreaView>

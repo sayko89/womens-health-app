@@ -6,7 +6,7 @@
 
 **Track your cycle, keep up with screenings, and list your health documents in one place.**
 
-A women's health mobile app with a Turkish interface. No sign-up, and your records stay on your phone.
+A women's health mobile app in Turkish and English. No sign-up, and your records stay on your phone.
 
 [![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-E91E8C)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React%20Native-0.88-9C27B0)](https://reactnative.dev)
@@ -17,9 +17,9 @@ A women's health mobile app with a Turkish interface. No sign-up, and your recor
 
 </div>
 
-![Four screens: home, cycle summary with calendar, symptoms with past cycles, and the article list](docs/ekranlar-1.jpg)
+![Four screens: home, cycle summary with calendar, symptoms with past cycles, and the article list](docs/screens-1.jpg)
 
-> This app does not give medical advice. It is a student project: the answers under "Uzman Sor" (Ask an Expert) are samples, and questions you write there are not sent to a doctor. In an emergency in Türkiye, call **112**.
+> This app does not give medical advice. It is a student project: the answers under "Ask an Expert" are samples, and questions you write there are not sent to a doctor. In an emergency in Türkiye, call **112**.
 
 ## Why I built it
 
@@ -29,15 +29,15 @@ Period tracking, screening dates and lab results usually live in different place
 
 | Screen | What it does |
 |---|---|
-| **Home** (Ana Sayfa) | Opens each module, shows the days left until the next period, and calls 112 (emergency) or 182 (hospital appointments) with one tap |
-| **Cycle tracking** (Döngü Takibi) | Marks period days and 8 symptoms on a calendar; shows the average cycle, the estimated next date and past cycles |
-| **Education** (Eğitim) | 5 articles filtered by category, with read articles marked |
-| **Ask an Expert** (Uzman Sor) | A question form with categories and pending/answered status (demo) |
-| **Add a Test** (Test Yükle) | Adds a document from the camera, gallery or a PDF and lists its name, type and size |
-| **Reminder** (Hatırlatıcı) | Preset or custom timers, with a phone notification when time is up |
-| **Profile** (Profil) | Notification settings, plus exporting all data as JSON or deleting it |
+| **Home** | Opens each module, shows the days left until the next period, and calls 112 (emergency) or 182 (hospital appointments) with one tap |
+| **Cycle tracking** | Marks period days and 8 symptoms on a calendar; shows the average cycle, the estimated next date and past cycles |
+| **Learn** | 5 articles filtered by category, with read articles marked |
+| **Ask an Expert** | A question form with categories and pending/answered status (demo) |
+| **Add a Test** | Adds a document from the camera, gallery or a PDF and lists its name, type and size |
+| **Reminder** | Preset or custom timers, with a phone notification when time is up |
+| **Profile** | Language and notification settings, plus exporting all data as JSON or deleting it |
 
-![Four screens: the free cancer screening article, Ask an Expert, Add a Test, and a running timer](docs/ekranlar-2.jpg)
+![Four screens: the free cancer screening article, Ask an Expert, Add a Test, and a running timer](docs/screens-2.jpg)
 
 ## Getting started
 
@@ -53,7 +53,7 @@ npx expo start       # scan the QR code with Expo Go; "a" for Android, "w" for t
 Run the tests:
 
 ```bash
-npm test             # 14 tests: dates, cycle calculation, time and file formats
+npm test             # 20 tests: dates, cycle calculation, formats and translations
 ```
 
 Build an APK (with a free Expo account):
@@ -71,6 +71,8 @@ eas build --platform android --profile preview
 **Timer.** It stores the end time instead of counting seconds, so the remaining time stays correct even if the phone is locked and the app waits in the background.
 
 **Data.** Everything is kept in one state object and written to the device with AsyncStorage. There is no server, and no record is sent over the internet.
+
+**Languages.** The app opens in Turkish; English can be chosen under Profil → Dil / Language and is remembered. Texts are written in Turkish in the code and matched to English in [`src/i18n/en.js`](src/i18n/en.js). A test fails if a text has no translation.
 
 **Screening information.** Based on the national screening programme of the Turkish Ministry of Health:
 
@@ -94,7 +96,7 @@ eas build --platform android --profile preview
 - Records stay on the phone but are not separately encrypted.
 - The cycle estimate is a simple average and must not be used for contraception or planning a pregnancy.
 - If the app is closed, a running timer disappears from the screen, but its scheduled notification still arrives.
-- The interface is only in Turkish for now.
+- Screening information and the 112 and 182 phone lines are specific to Türkiye, in both languages.
 
 ## Project structure
 
@@ -106,7 +108,8 @@ src/navigation/     Tabs and stacked screens
 src/state/          App state and on-device storage
 src/hooks/          Countdown
 src/utils/          Date, cycle, format, notification and dialog helpers
-src/data/           Articles and sample data
+src/i18n/           Translations and language selection
+src/data/           Articles (Turkish and English) and sample data
 src/theme/          Colours, typography and spacing
 __tests__/          Unit tests
 ```

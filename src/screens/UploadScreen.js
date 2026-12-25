@@ -7,14 +7,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
+import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 import { useAppState } from '../state/AppState';
-import { formatDate, todayISO } from '../utils/date';
+import { todayISO } from '../utils/date';
 import { fileType, formatSize } from '../utils/format';
 import { confirm, notify } from '../utils/dialog';
 import { StatusBadge, EmptyState, Notice } from '../components';
 
 export default function UploadScreen() {
+  const { t, date } = useI18n();
   const { state, update } = useAppState();
   const { uploads } = state;
   const [progress, setProgress] = useState(null); // null: ekleme yok
@@ -27,13 +29,13 @@ export default function UploadScreen() {
   const pick = async (open, permission) => {
     try {
       if (permission && !(await permission()).granted) {
-        notify('İzin Gerekli', 'Bu özelliği kullanmak için telefon ayarlarından izin verin.');
+        notify(t('İzin Gerekli'), t('Bu özelliği kullanmak için telefon ayarlarından izin verin.'));
         return;
       }
       const result = await open();
       if (!result.canceled && result.assets?.length) addFile(result.assets[0]);
     } catch (e) {
-      notify('Hata', 'Dosya seçilirken bir sorun oluştu.');
+      notify(t('Hata'), t('Dosya seçilirken bir sorun oluştu.'));
     }
   };
 
@@ -68,21 +70,26 @@ export default function UploadScreen() {
   };
 
   const deleteUpload = (item) =>
-    confirm('Belgeyi Sil', `"${item.name}" listeden silinsin mi?`, 'Sil', () =>
-      update('uploads', (list) => list.filter((u) => u.id !== item.id)));
+    confirm({
+      title: t('Belgeyi Sil'),
+      message: t('"{name}" listeden silinsin mi?', { name: item.name }),
+      confirmLabel: t('Sil'),
+      cancelLabel: t('İptal'),
+      onConfirm: () => update('uploads', (list) => list.filter((u) => u.id !== item.id)),
+    });
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>🧪 Test Yükle</Text>
-          <Text style={styles.headerSub}>Lab sonuçlarınızı tek listede toplayın</Text>
+          <Text style={styles.headerTitle}>{t('🧪 Test Yükle')}</Text>
+          <Text style={styles.headerSub}>{t('Lab sonuçlarınızı tek listede toplayın')}</Text>
         </View>
 
         {/* Upload Buttons */}
         <View style={styles.uploadSection}>
-          <Text style={styles.sectionTitle}>Belge Ekle</Text>
+          <Text style={styles.sectionTitle}>{t('Belge Ekle')}</Text>
           <View style={styles.uploadButtons}>
             {[
               { icon: '📷', label: 'Kamera', onPress: pickFromCamera },
@@ -97,7 +104,7 @@ export default function UploadScreen() {
                 activeOpacity={0.8}
               >
                 <Text style={styles.uploadBtnIcon}>{btn.icon}</Text>
-                <Text style={styles.uploadBtnLabel}>{btn.label}</Text>
+                <Text style={styles.uploadBtnLabel}>{t(btn.label)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -106,7 +113,7 @@ export default function UploadScreen() {
           {uploading && (
             <View style={styles.progressContainer}>
               <View style={styles.progressHeader}>
-                <Text style={styles.progressLabel}>Ekleniyor...</Text>
+                <Text style={styles.progressLabel}>{t('Ekleniyor...')}</Text>
                 <Text style={styles.progressPct}>{progress}%</Text>
               </View>
               <View style={styles.progressTrack}>
@@ -117,12 +124,12 @@ export default function UploadScreen() {
         </View>
 
         <Notice style={styles.notice}>
-          Demo: belgenin içeriği hiçbir yere yüklenmez, yalnızca adı ve boyutu bu cihazda listelenir.
+          {t('Demo: belgenin içeriği hiçbir yere yüklenmez, yalnızca adı ve boyutu bu cihazda listelenir.')}
         </Notice>
 
         {/* Upload History */}
         <Text style={[styles.sectionTitle, { paddingHorizontal: spacing.md }]}>
-          Belgeler ({uploads.length})
+          {t('Belgeler ({n})', { n: uploads.length })}
         </Text>
         <FlatList
           data={uploads}
@@ -130,7 +137,7 @@ export default function UploadScreen() {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <EmptyState icon="📁" title="Henüz Belge Yok" subtitle="Yukarıdan ilk belgenizi ekleyin." />
+            <EmptyState icon="📁" title={t('Henüz Belge Yok')} subtitle={t('Yukarıdan ilk belgenizi ekleyin.')} />
           }
           renderItem={({ item }) => (
             <View style={[styles.uploadCard, shadows.card]}>
@@ -139,10 +146,10 @@ export default function UploadScreen() {
               </View>
               <View style={styles.fileInfo}>
                 <Text style={styles.fileName} numberOfLines={1}>{item.name}</Text>
-                <Text style={styles.fileMeta}>{item.size} · {formatDate(item.date)}</Text>
+                <Text style={styles.fileMeta}>{t(item.size)} · {date(item.date)}</Text>
                 <StatusBadge status={item.status} />
               </View>
-              <TouchableOpacity onPress={() => deleteUpload(item)} accessibilityLabel={`${item.name} belgesini sil`} style={styles.deleteBtn}>
+              <TouchableOpacity onPress={() => deleteUpload(item)} accessibilityLabel={t('{name} belgesini sil', { name: item.name })} style={styles.deleteBtn}>
                 <Text style={styles.deleteBtnText}>🗑️</Text>
               </TouchableOpacity>
             </View>

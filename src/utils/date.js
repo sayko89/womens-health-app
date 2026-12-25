@@ -2,10 +2,15 @@
 // Tarihler 'YYYY-MM-DD' olarak, kullanıcının yerel gününe göre tutulur.
 // toISOString() UTC verdiği için Türkiye'de 00:00-03:00 arasında bir önceki günü yazıyordu.
 
-export const MONTHS = [
+const MONTHS_TR = [
   'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
   'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
 ];
+const MONTHS_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const monthName = (index, lang) => (lang === 'en' ? MONTHS_EN : MONTHS_TR)[index];
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -27,10 +32,14 @@ export function addDays(iso, n) {
   return new Date((toDayNumber(iso) + n) * 86400000).toISOString().slice(0, 10);
 }
 
-export function formatDate(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
+export const formatMonth = (year, monthIndex, lang) => `${monthName(monthIndex, lang)} ${year}`;
+
+export function formatDayMonth(iso, lang) {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${d} ${monthName(m - 1, lang)}`;
 }
+
+export const formatDate = (iso, lang) => `${formatDayMonth(iso, lang)} ${iso.slice(0, 4)}`;
 
 // Pazartesi ile başlayan ay ızgarası; ayın dışında kalan hücreler null.
 export function monthGrid(year, monthIndex) {

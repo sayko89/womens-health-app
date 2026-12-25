@@ -13,7 +13,7 @@ export const initialState = {
   periodDays: [], // ['2026-12-01', ...]
   symptoms: {}, // { '2026-12-01': ['Kramp'] }
   readArticles: [],
-  settings: { answers: true, reminders: true },
+  settings: { answers: true, reminders: true, lang: 'tr' },
 };
 
 export const emptyState = { ...initialState, questions: [], uploads: [], timers: [] };
@@ -44,7 +44,10 @@ export function AppStateProvider({ children }) {
     (key, fn) => setState((prev) => ({ ...prev, [key]: fn(prev[key]) })),
     [],
   );
-  const clearAll = useCallback(() => setState(emptyState), []);
+  const clearAll = useCallback(
+    () => setState((prev) => ({ ...emptyState, settings: prev.settings })), // dil ve bildirim ayarları kalır
+    [],
+  );
 
   const value = useMemo(
     () => ({ state, update, clearAll, ready, saveFailed }),

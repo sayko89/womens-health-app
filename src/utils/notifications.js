@@ -6,19 +6,19 @@ import * as Notifications from 'expo-notifications';
 const CHANNEL = 'timers';
 
 // Bildirim kurulamazsa zamanlayıcı yine çalışır; bu yüzden hata yerine null döner.
-export async function scheduleTimerEnd(label, seconds) {
+export async function scheduleTimerEnd({ title, body, channelName, seconds }) {
   if (Platform.OS === 'web') return null;
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CHANNEL, {
-        name: 'Zamanlayıcılar',
+        name: channelName,
         importance: Notifications.AndroidImportance.HIGH,
       });
     }
     const { granted } = await Notifications.requestPermissionsAsync();
     if (!granted) return null;
     return await Notifications.scheduleNotificationAsync({
-      content: { title: '⏰ Süre doldu', body: label, sound: true },
+      content: { title, body, sound: true },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: Math.max(1, seconds),

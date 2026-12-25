@@ -6,7 +6,7 @@
 
 **Döngünü takip et, taramalarını kaçırma, sağlık belgelerini tek listede tut.**
 
-Kadın sağlığı için Türkçe bir mobil uygulama. Üyelik istemez, kayıtlar telefonda kalır.
+Kadın sağlığı için Türkçe ve İngilizce bir mobil uygulama. Üyelik istemez, kayıtlar telefonda kalır.
 
 [![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-E91E8C)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React%20Native-0.88-9C27B0)](https://reactnative.dev)
@@ -35,7 +35,7 @@ Regl takibi, tarama tarihleri ve tahlil sonuçları genelde ayrı yerlerde duruy
 | **Uzman Sor** | Kategorili soru formu ve bekleyen/yanıtlanan takibi (demo) |
 | **Test Yükle** | Kamera, galeri ya da PDF'ten belge ekler; adını, türünü ve boyutunu listeler |
 | **Hatırlatıcı** | Hazır ya da özel zamanlayıcı; süre dolunca telefon bildirimi |
-| **Profil** | Bildirim ayarları, tüm verileri JSON olarak dışa aktarma ya da silme |
+| **Profil** | Dil ve bildirim ayarları, tüm verileri JSON olarak dışa aktarma ya da silme |
 
 ![Dört ekran: ücretsiz kanser taramaları makalesi, Uzman Sor, Test Yükle, çalışan bir zamanlayıcı](docs/ekranlar-2.jpg)
 
@@ -53,7 +53,7 @@ npx expo start       # QR kodu Expo Go ile okut; "a" Android, "w" tarayıcı
 Testler:
 
 ```bash
-npm test             # 14 test: tarih, döngü hesabı, süre ve dosya biçimleri
+npm test             # 20 test: tarih, döngü hesabı, biçimler ve çeviriler
 ```
 
 APK almak için (ücretsiz Expo hesabıyla):
@@ -71,6 +71,8 @@ eas build --platform android --profile preview
 **Zamanlayıcı.** Saniye saymak yerine bitiş anını tutar. Telefon kilitlenip uygulama arka planda beklese de süre kaymaz, bildirim zamanında gelir.
 
 **Veriler.** Her şey tek bir durumda toplanır ve AsyncStorage ile cihaza yazılır. Sunucu yok, hiçbir kayıt internete gönderilmez.
+
+**Diller.** Uygulama Türkçe açılır; Profil → Dil / Language bölümünden İngilizce seçilir ve seçim hatırlanır. Metinler kodda Türkçe durur, İngilizceleri [`src/i18n/en.js`](src/i18n/en.js) içinde. Çevirisi eksik bir metin kalırsa test hata verir.
 
 **Tarama bilgileri.** Sağlık Bakanlığı'nın ulusal tarama programına göre yazıldı:
 
@@ -93,6 +95,7 @@ eas build --platform android --profile preview
 - Belgelerin kendisi saklanmaz, yalnızca adı, türü ve boyutu listelenir.
 - Kayıtlar telefonda duruyor ama ayrıca şifrelenmiyor.
 - Döngü tahmini basit bir ortalamadır; doğum kontrolü ya da gebelik planlaması için kullanılmamalı.
+- Tarama bilgileri ve 112/182 hatları iki dilde de Türkiye'ye göredir.
 - Uygulama kapanırsa çalışan zamanlayıcı ekrandan kaybolur, kurulmuş bildirim yine gelir.
 
 ## Depo yapısı
@@ -105,7 +108,8 @@ src/navigation/     Sekmeler ve üst ekranlar
 src/state/          Uygulama durumu ve cihaza kayıt
 src/hooks/          Geri sayım
 src/utils/          Tarih, döngü, biçim, bildirim ve uyarı yardımcıları
-src/data/           Makaleler ve örnek veriler
+src/i18n/           Çeviriler ve dil seçimi
+src/data/           Makaleler (Türkçe ve İngilizce) ve örnek veriler
 src/theme/          Renk, yazı ve boşluk değerleri
 __tests__/          Birim testleri
 ```

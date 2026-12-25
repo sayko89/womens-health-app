@@ -6,13 +6,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppState } from '../state/AppState';
+import { LANGUAGES, useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 import { confirm, notify } from '../utils/dialog';
 import { todayISO } from '../utils/date';
-import { Divider, Notice } from '../components';
+import { CategoryChip, Divider, Notice } from '../components';
 import { version } from '../../package.json';
 
 export default function ProfileScreen() {
+  const { t, lang } = useI18n();
   const { state, update, clearAll, saveFailed } = useAppState();
   const { settings } = state;
   const setSetting = (key) => (value) => update('settings', (s) => ({ ...s, [key]: value }));
@@ -26,20 +28,21 @@ export default function ProfileScreen() {
         link.click();
         URL.revokeObjectURL(url);
       } else {
-        await Share.share({ title: 'Sağlık verilerim', message: json });
+        await Share.share({ title: t('Sağlık verilerim'), message: json });
       }
     } catch (e) {
-      notify('Hata', 'Veriler dışa aktarılamadı.');
+      notify(t('Hata'), t('Veriler dışa aktarılamadı.'));
     }
   };
 
   const handleDelete = () =>
-    confirm(
-      '⚠️ Tüm Verileri Sil',
-      'Döngü kayıtları, belgeler, sorular ve zamanlayıcı geçmişi bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.',
-      'Hepsini Sil',
-      clearAll,
-    );
+    confirm({
+      title: t('⚠️ Tüm Verileri Sil'),
+      message: t('Döngü kayıtları, belgeler, sorular ve zamanlayıcı geçmişi bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.'),
+      confirmLabel: t('Hepsini Sil'),
+      cancelLabel: t('İptal'),
+      onConfirm: clearAll,
+    });
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -49,8 +52,8 @@ export default function ProfileScreen() {
           <View style={styles.avatarRing}>
             <Text style={styles.avatarEmoji}>👤</Text>
           </View>
-          <Text style={styles.userName}>Bu Cihaz</Text>
-          <Text style={styles.userEmail}>Üyelik yok, veriler telefonunda</Text>
+          <Text style={styles.userName}>{t('Bu Cihaz')}</Text>
+          <Text style={styles.userEmail}>{t('Üyelik yok, veriler telefonunda')}</Text>
         </View>
 
         {/* Stats */}
@@ -63,20 +66,28 @@ export default function ProfileScreen() {
             <View key={s.label} style={styles.statBox}>
               <Text style={styles.statIcon}>{s.icon}</Text>
               <Text style={styles.statValue}>{s.value}</Text>
-              <Text style={styles.statLabel}>{s.label}</Text>
+              <Text style={styles.statLabel}>{t(s.label)}</Text>
             </View>
           ))}
         </View>
 
-        {saveFailed && <Notice icon="⚠️" style={{ marginBottom: spacing.md }}>Son değişiklikler cihaza kaydedilemedi. Telefonunuzda boş yer olduğundan emin olun.</Notice>}
+        {saveFailed && <Notice icon="⚠️" style={{ marginBottom: spacing.md }}>{t('Son değişiklikler cihaza kaydedilemedi. Telefonunuzda boş yer olduğundan emin olun.')}</Notice>}
+
+        {/* Dil: iki dilde de okunabilsin diye başlık çevrilmiyor */}
+        <Text style={styles.sectionTitle}>🌐 Dil / Language</Text>
+        <View style={styles.languages}>
+          {LANGUAGES.map((l) => (
+            <CategoryChip key={l.code} label={l.label} selected={lang === l.code} onPress={() => setSetting('lang')(l.code)} />
+          ))}
+        </View>
 
         {/* Settings */}
-        <Text style={styles.sectionTitle}>Bildirim Ayarları</Text>
+        <Text style={styles.sectionTitle}>{t('Bildirim Ayarları')}</Text>
         <View style={styles.settingsCard}>
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>🔔 Uzman Yanıtları</Text>
-              <Text style={styles.settingDesc}>Sunucu bağlandığında kullanılacak</Text>
+              <Text style={styles.settingLabel}>{t('🔔 Uzman Yanıtları')}</Text>
+              <Text style={styles.settingDesc}>{t('Sunucu bağlandığında kullanılacak')}</Text>
             </View>
             <Switch
               value={settings.answers}
@@ -88,8 +99,8 @@ export default function ProfileScreen() {
           <Divider />
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>⏰ Zamanlayıcı Bildirimleri</Text>
-              <Text style={styles.settingDesc}>Süre dolunca telefon bildirimi</Text>
+              <Text style={styles.settingLabel}>{t('⏰ Zamanlayıcı Bildirimleri')}</Text>
+              <Text style={styles.settingDesc}>{t('Süre dolunca telefon bildirimi')}</Text>
             </View>
             <Switch
               value={settings.reminders}
@@ -101,13 +112,13 @@ export default function ProfileScreen() {
         </View>
 
         {/* Veriler */}
-        <Text style={styles.sectionTitle}>Verilerim</Text>
+        <Text style={styles.sectionTitle}>{t('Verilerim')}</Text>
         <View style={styles.settingsCard}>
           <TouchableOpacity style={styles.actionRow} onPress={exportData} activeOpacity={0.7}>
             <Text style={styles.actionIcon}>📤</Text>
             <View style={styles.settingInfo}>
-              <Text style={styles.actionLabel}>Verilerimi Dışa Aktar</Text>
-              <Text style={styles.settingDesc}>Tüm kayıtlar JSON olarak</Text>
+              <Text style={styles.actionLabel}>{t('Verilerimi Dışa Aktar')}</Text>
+              <Text style={styles.settingDesc}>{t('Tüm kayıtlar JSON olarak')}</Text>
             </View>
             <Text style={styles.actionArrow}>›</Text>
           </TouchableOpacity>
@@ -115,10 +126,10 @@ export default function ProfileScreen() {
 
         {/* Danger Zone */}
         <View style={styles.dangerCard}>
-          <Text style={styles.dangerTitle}>⚠️ Verileri Sil</Text>
-          <Text style={styles.dangerDesc}>Bu cihazdaki tüm kayıtlarınızı kalıcı olarak kaldırır.</Text>
+          <Text style={styles.dangerTitle}>{t('⚠️ Verileri Sil')}</Text>
+          <Text style={styles.dangerDesc}>{t('Bu cihazdaki tüm kayıtlarınızı kalıcı olarak kaldırır.')}</Text>
           <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-            <Text style={styles.deleteBtnText}>Tüm Verilerimi Sil</Text>
+            <Text style={styles.deleteBtnText}>{t('Tüm Verilerimi Sil')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -153,6 +164,8 @@ const styles = StyleSheet.create({
   statLabel: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginTop: 2, textTransform: 'none', lineHeight: 15 },
 
   sectionTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm, marginTop: spacing.sm },
+
+  languages: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
 
   settingsCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg,
