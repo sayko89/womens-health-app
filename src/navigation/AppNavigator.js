@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import HomeScreen from '../screens/HomeScreen';
 import EducationScreen from '../screens/EducationScreen';
@@ -12,6 +13,8 @@ import ExpertQAScreen from '../screens/ExpertQAScreen';
 import UploadScreen from '../screens/UploadScreen';
 import TimerScreen from '../screens/TimerScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import CycleScreen from '../screens/CycleScreen';
+import { useI18n } from '../i18n';
 import { colors } from '../theme';
 
 const Tab = createBottomTabNavigator();
@@ -26,6 +29,8 @@ function TabIcon({ icon, focused }) {
 }
 
 function MainTabs() {
+  const { t } = useI18n();
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -34,9 +39,9 @@ function MainTabs() {
           backgroundColor: '#FFFFFF',
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          paddingBottom: 8,
+          paddingBottom: 8 + insets.bottom,
           paddingTop: 6,
-          height: 62,
+          height: 68 + insets.bottom,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textLight,
@@ -47,7 +52,7 @@ function MainTabs() {
         name="Home"
         component={HomeScreen}
         options={{
-          tabBarLabel: 'Ana Sayfa',
+          tabBarLabel: t('Ana Sayfa'),
           tabBarIcon: ({ focused }) => <TabIcon icon="🏠" focused={focused} />,
         }}
       />
@@ -55,7 +60,7 @@ function MainTabs() {
         name="Education"
         component={EducationScreen}
         options={{
-          tabBarLabel: 'Eğitim',
+          tabBarLabel: t('Eğitim'),
           tabBarIcon: ({ focused }) => <TabIcon icon="📚" focused={focused} />,
         }}
       />
@@ -63,7 +68,7 @@ function MainTabs() {
         name="ExpertQA"
         component={ExpertQAScreen}
         options={{
-          tabBarLabel: 'Uzman Sor',
+          tabBarLabel: t('Uzman Sor'),
           tabBarIcon: ({ focused }) => <TabIcon icon="💬" focused={focused} />,
         }}
       />
@@ -71,7 +76,7 @@ function MainTabs() {
         name="Upload"
         component={UploadScreen}
         options={{
-          tabBarLabel: 'Test Yükle',
+          tabBarLabel: t('Test Yükle'),
           tabBarIcon: ({ focused }) => <TabIcon icon="🧪" focused={focused} />,
         }}
       />
@@ -79,7 +84,7 @@ function MainTabs() {
         name="Timer"
         component={TimerScreen}
         options={{
-          tabBarLabel: 'Hatırlatıcı',
+          tabBarLabel: t('Hatırlatıcı'),
           tabBarIcon: ({ focused }) => <TabIcon icon="⏱️" focused={focused} />,
         }}
       />
@@ -88,16 +93,27 @@ function MainTabs() {
 }
 
 export default function AppNavigator() {
+  const { t } = useI18n();
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Main" component={MainTabs} />
+        <Stack.Screen name="Main" component={MainTabs} options={{ title: t('Ana Sayfa') }} />
+        <Stack.Screen
+          name="Cycle"
+          component={CycleScreen}
+          options={{
+            headerShown: true,
+            title: t('Döngü Takibi'),
+            headerTintColor: colors.primary,
+            headerStyle: { backgroundColor: colors.background },
+          }}
+        />
         <Stack.Screen
           name="Profile"
           component={ProfileScreen}
           options={{
             headerShown: true,
-            title: 'Profil',
+            title: t('Profil'),
             headerTintColor: colors.primary,
             headerStyle: { backgroundColor: colors.background },
           }}

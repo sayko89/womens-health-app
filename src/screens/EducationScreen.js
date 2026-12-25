@@ -3,42 +3,57 @@
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, SafeAreaView, Modal, StatusBar,
+  StyleSheet,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppState } from '../state/AppState';
 import { educationArticles } from '../data/mockData';
+import { articlesEn } from '../data/articles.en';
+import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
-import { CategoryChip, SectionHeader } from '../components';
+import { CategoryChip, Sheet } from '../components';
 
-const allCategories = ['Tümü', ...new Set(educationArticles.map(a => a.category))];
+const ALL = 'Tümü';
+const allCategories = [ALL, ...new Set(educationArticles.map(a => a.category))];
+
+// Seçim ve okundu bilgisi Türkçe kayıtla tutulur, ekranda seçili dildeki metin gösterilir.
+const localize = (article, lang) => (lang === 'en' ? { ...article, ...articlesEn[article.id] } : article);
 
 export default function EducationScreen() {
-  const [selectedCategory, setSelectedCategory] = useState('Tümü');
+  const { t, lang } = useI18n();
+  const [selectedCategory, setSelectedCategory] = useState(ALL);
   const [selectedArticle, setSelectedArticle] = useState(null);
+  const { state, update } = useAppState();
 
-  const filtered = selectedCategory === 'Tümü'
+  const openArticle = (article) => {
+    setSelectedArticle(article);
+    update('readArticles', (ids) => (ids.includes(article.id) ? ids : [...ids, article.id]));
+  };
+
+  const filtered = selectedCategory === ALL
     ? educationArticles
     : educationArticles.filter(a => a.category === selectedCategory);
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>📚 Eğitim Merkezi</Text>
-          <Text style={styles.headerSub}>{filtered.length} makale</Text>
+          <Text style={styles.headerTitle}>{t('📚 Eğitim Merkezi')}</Text>
+          <Text style={styles.headerSub}>{t('{n} makale', { n: filtered.length })}</Text>
         </View>
 
         {/* Category Filter */}
         <ScrollView
           horizontal
+          style={styles.filterScroll}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filterRow}
         >
           {allCategories.map((cat) => (
             <CategoryChip
               key={cat}
-              label={cat}
+              label={cat === ALL ? t(cat) : localize(educationArticles.find(a => a.category === cat), lang).category}
               selected={selectedCategory === cat}
               onPress={() => setSelectedCategory(cat)}
             />
@@ -50,32 +65,29 @@ export default function EducationScreen() {
           {filtered.map((article) => (
             <ArticleCard
               key={article.id}
-              article={article}
-              onPress={() => setSelectedArticle(article)}
+              article={localize(article, lang)}
+              read={state.readArticles.includes(article.id)}
+              onPress={() => openArticle(article)}
             />
           ))}
         </ScrollView>
       </View>
 
       {/* Article Detail Modal */}
-      <Modal
-        visible={!!selectedArticle}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setSelectedArticle(null)}
-      >
+      <Sheet visible={!!selectedArticle} onClose={() => setSelectedArticle(null)}>
         {selectedArticle && (
           <ArticleDetail
-            article={selectedArticle}
+            article={localize(selectedArticle, lang)}
             onClose={() => setSelectedArticle(null)}
           />
         )}
-      </Modal>
+      </Sheet>
     </SafeAreaView>
   );
 }
 
-function ArticleCard({ article, onPress }) {
+function ArticleCard({ article, read, onPress }) {
+  const { t } = useI18n();
   return (
     <TouchableOpacity
       style={[styles.articleCard, shadows.card]}
@@ -94,7 +106,7 @@ function ArticleCard({ article, onPress }) {
           </View>
           <Text style={styles.articleTitle}>{article.title}</Text>
           <Text style={styles.articleSummary} numberOfLines={2}>{article.summary}</Text>
-          <Text style={styles.readTime}>⏱ {article.readTime} okuma</Text>
+          <Text style={styles.readTime}>{t('⏱ {time} okuma', { time: article.readTime })}{read ? ` · ${t('✓ Okundu')}` : ''}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -102,17 +114,18 @@ function ArticleCard({ article, onPress }) {
 }
 
 function ArticleDetail({ article, onClose }) {
+  const { t } = useI18n();
   return (
-    <SafeAreaView style={styles.detailSafe}>
+    <View style={styles.detailSafe}>
       {/* Detail Header */}
       <View style={[styles.detailHeader, { backgroundColor: article.categoryColor }]}>
         <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-          <Text style={styles.closeBtnText}>✕ Kapat</Text>
+          <Text style={styles.closeBtnText}>{t('✕ Kapat')}</Text>
         </TouchableOpacity>
         <Text style={styles.detailIcon}>{article.icon}</Text>
         <Text style={styles.detailCategory}>{article.category}</Text>
         <Text style={styles.detailTitle}>{article.title}</Text>
-        <Text style={styles.detailMeta}>⏱ {article.readTime} okuma</Text>
+        <Text style={styles.detailMeta}>{t('⏱ {time} okuma', { time: article.readTime })}</Text>
       </View>
 
       {/* Content */}
@@ -130,11 +143,11 @@ function ArticleDetail({ article, onClose }) {
 
         <View style={styles.disclaimer}>
           <Text style={styles.disclaimerText}>
-            ⚕️ Bu içerik genel bilgi amaçlıdır. Sağlık kararları için doktorunuza danışın.
+            {t('⚕️ Bu içerik genel bilgi amaçlıdır. Sağlık kararları için doktorunuza danışın.')}
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -144,6 +157,7 @@ const styles = StyleSheet.create({
   header: { padding: spacing.md, paddingBottom: spacing.sm },
   headerTitle: { ...typography.h2, color: colors.text },
   headerSub: { ...typography.bodySmall, color: colors.textSecondary, marginTop: 2 },
+  filterScroll: { flexGrow: 0, flexShrink: 0 },
   filterRow: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.xs },
   list: { padding: spacing.md, paddingTop: 0, paddingBottom: spacing.xxl },
 

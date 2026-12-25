@@ -1,245 +1,123 @@
-# 🌸 Women's Health App
+<div align="center">
 
-> Kadın sağlığına odaklanan; kanser farkındalığı, lab test yükleme, uzman danışma ve sağlık takibi sunan mobil uygulama.
+<img src="assets/icon.png" width="112" alt="Women's Health App icon: a pink flower with five petals">
 
----
+# Women's Health App
 
-## 📸 Ekranlar
+**Track your cycle, keep up with screenings, and list your health documents in one place.**
 
-| Ana Sayfa | Eğitim | Uzman Sor | Test Yükle | Hatırlatıcı |
-|-----------|--------|-----------|------------|-------------|
-| Dashboard, modül kartları | Makaleler, kategori filtresi | Soru listesi, yanıt takibi | Dosya yükleme, geçmiş | Zamanlayıcı, preset'ler |
+A women's health mobile app in Turkish and English. No sign-up, and your records stay on your phone.
 
----
+[![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-E91E8C)](https://expo.dev)
+[![React Native 0.88](https://img.shields.io/badge/React%20Native-0.88-9C27B0)](https://reactnative.dev)
+[![Tests](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml/badge.svg)](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
 
-## 🎯 Problem & Hedef Kullanıcı
+[Screens](#screens) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Limitations](#limitations) · [Project structure](#project-structure) · [Türkçe](README.tr.md)
 
-**Problem:** Türkiye'de kadınların büyük çoğunluğu kanser tarama testlerini zamanında yaptırmıyor, sağlık belgelerini düzensiz takip ediyor ve uzmanlara kolayca ulaşamıyor.
+</div>
 
-**Hedef Kullanıcı:** 30-60 yaş arası kadınlar; sağlık takibini dijitalleştirmek isteyen, sağlık okuryazarlığını artırmak isteyen bireyler.
+![Four screens: home, cycle summary with calendar, symptoms with past cycles, and the article list](docs/screens-1.jpg)
 
-**Çözüm:** Eğitim, belge yönetimi, uzman erişimi ve hatırlatıcıları tek uygulamada birleştiren bir sağlık asistanı.
+> This app does not give medical advice. It is a student project: the answers under "Ask an Expert" are samples, and questions you write there are not sent to a doctor. In an emergency in Türkiye, call **112**.
 
----
+## Why I built it
 
-## 🛠 Teknoloji Stack
+Period tracking, screening dates and lab results usually live in different places: one in an app, one in your head, one in a drawer. I wanted to bring them together in a simple interface. Cycle tracking is for adult women of any age; the screening information matters most from age 30.
 
-| Katman | Teknoloji |
-|--------|-----------|
-| Framework | React Native |
-| Platform | Expo (SDK 51) |
-| Navigasyon | React Navigation (Bottom Tabs + Native Stack) |
-| UI | Custom Design System (tema değişkenleri) |
-| State | React useState / useEffect |
-| Veri | Mock data (ileride Firebase entegrasyonu) |
-| Dosya Seçme | expo-image-picker, expo-document-picker |
-| Bildirimler | expo-notifications |
+## Screens
 
----
+| Screen | What it does |
+|---|---|
+| **Home** | Opens each module, shows the days left until the next period, and calls 112 (emergency) or 182 (hospital appointments) with one tap |
+| **Cycle tracking** | Marks period days and 8 symptoms on a calendar; shows the average cycle, the estimated next date and past cycles |
+| **Learn** | 5 articles filtered by category, with read articles marked |
+| **Ask an Expert** | A question form with categories and pending/answered status (demo) |
+| **Add a Test** | Adds a document from the camera, gallery or a PDF and lists its name, type and size |
+| **Reminder** | Preset or custom timers, with a phone notification when time is up |
+| **Profile** | Language and notification settings, plus exporting all data as JSON or deleting it |
 
-## 📁 Proje Yapısı
+![Four screens: the free cancer screening article, Ask an Expert, Add a Test, and a running timer](docs/screens-2.jpg)
 
-```
-womens-health-app/
-├── App.js                  # Giriş noktası
-├── app.json                # Expo konfigürasyonu
-├── package.json
-├── babel.config.js
-└── src/
-    ├── navigation/
-    │   └── AppNavigator.js  # Stack + Tab navigasyon
-    ├── screens/
-    │   ├── HomeScreen.js    # Dashboard
-    │   ├── EducationScreen.js  # Eğitim & makale detayı
-    │   ├── ExpertQAScreen.js   # Soru sor & yanıt takibi
-    │   ├── UploadScreen.js     # Lab testi yükleme
-    │   ├── TimerScreen.js      # Zamanlayıcı & hatırlatıcı
-    │   └── ProfileScreen.js    # Profil & ayarlar
-    ├── components/
-    │   └── index.js         # Card, Button, Badge, EmptyState vb.
-    ├── data/
-    │   └── mockData.js      # Örnek veri (makaleler, sorular, geçmiş)
-    └── theme/
-        └── index.js         # Renkler, typography, spacing, shadow
-```
+## Getting started
 
----
-
-## 🚀 Kurulum & Çalıştırma
-
-### Gereksinimler
-- Node.js 18+
-- npm veya yarn
-- Expo Go (telefonda) veya Android Emülatör
-
-### Adımlar
+You need Node.js 22 and [Expo Go](https://expo.dev/go) on your phone. An Android emulator or a browser also works.
 
 ```bash
-# 1. Repoyu klonla
-git clone https://github.com/KULLANICI_ADI/womens-health-app.git
+git clone https://github.com/sayko89/womens-health-app.git
 cd womens-health-app
-
-# 2. Bağımlılıkları yükle
 npm install
-
-# 3. Uygulamayı başlat
-npx expo start
-
-# 4. QR kodu tara (Expo Go uygulamasıyla)
-#    veya 'a' tuşuna bas (Android emülatör)
+npx expo start       # scan the QR code with Expo Go; "a" for Android, "w" for the browser
 ```
 
-### APK Build (Production)
+Run the tests:
 
 ```bash
-# EAS CLI kur
+npm test             # 20 tests: dates, cycle calculation, formats and translations
+```
+
+Build an APK (with a free Expo account):
+
+```bash
 npm install -g eas-cli
-
-# Expo hesabına giriş yap
 eas login
-
-# Build al
 eas build --platform android --profile preview
 ```
 
----
+## How it works
 
-## 🧩 Modüller
+**Cycle estimate.** Consecutive marked days count as one period, and a single forgotten day in between is bridged. The average of the last 6 cycles is added to the start of the latest period. With only one period recorded, the app assumes 28 days and says so on screen. Gaps shorter than 15 or longer than 90 days are treated as missing records and left out of the average. The whole calculation is in [`src/utils/cycle.js`](src/utils/cycle.js).
 
-### 1. 🏠 Ana Sayfa (Dashboard)
-- Tüm modüllere kart tabanlı navigasyon
-- Günlük sağlık ipuçları
-- Acil yardım hattı kısayolu
+**Timer.** It stores the end time instead of counting seconds, so the remaining time stays correct even if the phone is locked and the app waits in the background.
 
-### 2. 📚 Eğitim Merkezi
-- Kategori bazlı filtreleme (Tümü, Meme Kanseri, Tedavi, Sağlıklı Yaşam)
-- Makale detay modal (tam içerik, disclaimer)
-- Scrollable rich content
+**Data.** Everything is kept in one state object and written to the device with AsyncStorage. There is no server, and no record is sent over the internet.
 
-### 3. 💬 Uzman Sor
-- Soru gönderme formu (kategori + validation)
-- Durum takibi (Bekliyor / Yanıtlandı)
-- Yanıt detay ekranı (uzman adı, uzmanlık)
-- Stats: toplam / yanıtlanan / bekleyen
+**Languages.** The app opens in Turkish; English can be chosen under Profil → Dil / Language and is remembered. Texts are written in Turkish in the code and matched to English in [`src/i18n/en.js`](src/i18n/en.js). A test fails if a text has no translation.
 
-### 4. 🧪 Test Yükle
-- Kamera, galeri ve PDF seçimi
-- Upload progress bar (simüle)
-- Yüklenen belgeler listesi (silme özelliği)
-- Güvenlik bilgi bandı
+**Screening information.** Based on the national screening programme of the Turkish Ministry of Health:
 
-### 5. ⏱️ Hatırlatıcı
-- Görsel countdown ring
-- Preset zamanlayıcılar (ilaç, egzersiz vb.)
-- Özel zamanlayıcı modal (ad + süre)
-- Geçmiş listesi
+| Screening | Who | How often |
+|---|---|---|
+| Mammogram | Women aged 40-69 | Every 2 years |
+| HPV-DNA test | Women aged 30-65 | Every 5 years |
+| Fecal occult blood test | Women and men aged 50-70 | Every 2 years |
 
-### 6. 👤 Profil
-- Kullanıcı istatistikleri
-- Bildirim toggle'ları
-- Şifre değiştir, veri export
-- Çıkış yap ve hesap silme (confirm dialog)
+## Design decisions
 
----
+- Pink and purple tones, generous spacing and a card layout, with one main task per screen.
+- Deleting anything asks for confirmation first.
+- Empty lists say what to do next, and form errors appear next to the form.
+- The app does not pretend to do things it can't: demo features are labelled "Demo" on screen.
 
-## 🎨 Tasarım Kararları
+## Limitations
 
-- **Renk paleti:** Pembe/mor gradient → kadın sağlığı için sıcak, erişilebilir
-- **Loading/Error/Empty states:** Tüm async işlemlerde tanımlandı
-- **Validasyon:** Form alanlarında inline error gösterimi
-- **Türkçe UI:** Tüm metinler Türkçe (hedef kullanıcıya uygun)
-- **Güvenlik:** Alert dialog'lar destructive işlemler için (silme, çıkış)
+- There is no real expert connection or account system. Both would need a server.
+- Documents themselves are not stored, only their name, type and size.
+- Records stay on the phone but are not separately encrypted.
+- The cycle estimate is a simple average and must not be used for contraception or planning a pregnancy.
+- If the app is closed, a running timer disappears from the screen, but its scheduled notification still arrives.
+- Screening information and the 112 and 182 phone lines are specific to Türkiye, in both languages.
 
----
+## Project structure
 
-## 📝 Geliştirme Notları 
+```
+App.js              Entry point
+src/screens/        The seven screens
+src/components/     Shared parts such as cards, buttons, badges and sheets
+src/navigation/     Tabs and stacked screens
+src/state/          App state and on-device storage
+src/hooks/          Countdown
+src/utils/          Date, cycle, format, notification and dialog helpers
+src/i18n/           Translations and language selection
+src/data/           Articles (Turkish and English) and sample data
+src/theme/          Colours, typography and spacing
+__tests__/          Unit tests
+```
 
-Bu projeyi geliştirirken panodaki teknik debt analizinden şu kararları verdim:
+## Sources
 
-1. **Mock data kullandım** → Gerçek Firebase entegrasyonu yerine, hızlı prototipleme için. Auth sistemi sonraki aşamada.
-2. **Cascade delete alert** → Hesap silme işleminde kullanıcıya açık uyarı gösterdim.
-3. **Validasyon eklendi** → Soru formunda minimum karakter + kategori zorunlu.
-4. **Loading state her yerde** → Upload progress, form submit loading state.
-5. **Empty state'ler** → Henüz veri olmadığında yönlendirici mesajlar.
+- Screening ages and intervals: [information note by the Ministry of Health's Cancer Department, 19 March 2025 (in Turkish)](https://www.tekirdag.bel.tr/content/WebSource/file/duyuru/1744030868_kanser_haftasi_blg_notu.pdf)
 
----
+## License
 
-📱 Uygulama Çıktısı
-🔗 Expo Link
-
-Bu proje Expo ile geliştirilmiştir.
-
-Projeyi Expo Go üzerinden çalıştırmak için:
-
-Telefonuna Expo Go uygulamasını indir.
-
-Aşağıdaki linki aç veya QR kodu okut:
-
-https://expo.dev/@kullaniciadi/womens-health-app
-
-
-Not: Eğer link aktif değilse, projeyi çalıştırmak için:
-
-npm install
-npx expo start
-
-📦 APK (Android Build)
-
-Android APK dosyasını indirmek için:
-
-https://expo.dev/artifacts/eas/your-apk-link
-
-
-APK, Expo EAS Build kullanılarak oluşturulmuştur.
-
-📝 Proje Notu
-🎯 Hedef Kullanıcı Kitlesi
-
-18–40 yaş arası kadınlar
-
-Regl takibi yapmak isteyen kullanıcılar
-
-Günlük sağlık verilerini basit bir arayüzle takip etmek isteyenler
-
-Sağlık konusunda farkındalığını artırmak isteyen mobil kullanıcılar
-
-❓ Çözmek İstenen Problem
-
-Birçok kadın, regl döngüsü ve genel sağlık durumunu takip etmek için ya karmaşık uygulamalar kullanmak zorunda kalıyor ya da düzenli kayıt tutamıyor.
-
-Bu uygulama ile amaç:
-
-Basit ve anlaşılır bir arayüz sunmak
-
-Regl takibini kolaylaştırmak
-
-Günlük semptom kayıtlarını pratik hale getirmek
-
-Kullanıcının kendi sağlık verisini görselleştirmesini sağlamak
-
-Karmaşık ve reklam dolu uygulamalara alternatif olarak sade bir deneyim sunmak hedeflenmiştir.
-
-🎨 İlham ve Tasarım Kararları
-
-Tasarım sürecinde:
-
-Yumuşak tonlar ve pastel renkler kullanılarak güvenli ve sakin bir hissiyat oluşturuldu.
-
-Minimal ve sade bir arayüz tercih edildi.
-
-Kadın sağlığı temasına uygun olarak modern, ferah ve okunabilir bir UI tasarlandı.
-
-Ekranlar arası geçişler basit tutuldu, kullanıcıyı yormayan bir navigasyon akışı oluşturuldu.
-
-Panodan alınan ilham doğrultusunda:
-
-Feminen ama klişe olmayan bir renk paleti seçildi.
-
-Bilgi yoğunluğu azaltıldı.
-
-Kart yapıları ve boşluk kullanımıyla ferah bir tasarım hedeflendi.
-
-## 👩‍💻 Geliştirici
-
-**Safiye Özkan** 
-
+[MIT](LICENSE) · Safiye Özkan

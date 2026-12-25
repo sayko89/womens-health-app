@@ -1,16 +1,22 @@
 // src/screens/ExpertQAScreen.js
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, TextInput, TouchableOpacity,
-  StyleSheet, SafeAreaView, Modal, Alert, KeyboardAvoidingView, Platform,
+  StyleSheet, KeyboardAvoidingView, Platform,
 } from 'react-native';
-import { expertQuestions, categories } from '../data/mockData';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { categories } from '../data/mockData';
+import { useAppState } from '../state/AppState';
+import { todayISO } from '../utils/date';
+import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
-import { Card, StatusBadge, Button, EmptyState, CategoryChip, Divider } from '../components';
+import { StatusBadge, Button, EmptyState, CategoryChip, Divider, Sheet } from '../components';
 
 export default function ExpertQAScreen() {
-  const [questions, setQuestions] = useState(expertQuestions);
+  const { t } = useI18n();
+  const { state, update } = useAppState();
+  const { questions } = state;
   const [showModal, setShowModal] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState(null);
   const [activeFilter, setActiveFilter] = useState('all');
@@ -20,30 +26,31 @@ export default function ExpertQAScreen() {
     : questions.filter(q => q.status === activeFilter);
 
   const handleAskSuccess = (newQ) => {
-    setQuestions(prev => [newQ, ...prev]);
+    update('questions', prev => [newQ, ...prev]);
+    setActiveFilter('all');
     setShowModal(false);
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <View>
-            <Text style={styles.headerTitle}>💬 Uzman Sor</Text>
-            <Text style={styles.headerSub}>Doktorlarımız 24-48 saat içinde yanıtlıyor</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.headerTitle}>{t('💬 Uzman Sor')}</Text>
+            <Text style={styles.headerSub}>{t('Demo: sorular doktora iletilmez, cihazında kalır')}</Text>
           </View>
           <TouchableOpacity style={styles.askBtn} onPress={() => setShowModal(true)}>
-            <Text style={styles.askBtnText}>+ Sor</Text>
+            <Text style={styles.askBtnText}>{t('+ Sor')}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Filter Pills */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        <ScrollView horizontal style={styles.filterScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {[['all', 'Tümü'], ['pending', 'Bekleyen'], ['answered', 'Yanıtlananlar']].map(([val, label]) => (
             <CategoryChip
               key={val}
-              label={label}
+              label={t(label)}
               selected={activeFilter === val}
               onPress={() => setActiveFilter(val)}
             />
@@ -59,7 +66,7 @@ export default function ExpertQAScreen() {
           ].map(s => (
             <View key={s.label} style={styles.statItem}>
               <Text style={[styles.statValue, { color: s.color }]}>{s.value}</Text>
-              <Text style={styles.statLabel}>{s.label}</Text>
+              <Text style={styles.statLabel}>{t(s.label)}</Text>
             </View>
           ))}
         </View>
@@ -69,9 +76,9 @@ export default function ExpertQAScreen() {
           {filtered.length === 0
             ? <EmptyState
                 icon="💭"
-                title="Henüz Soru Yok"
-                subtitle="İlk sorunuzu uzmanlarımıza sorun."
-                action="Soru Sor"
+                title={questions.length ? t('Bu Filtrede Soru Yok') : t('Henüz Soru Yok')}
+                subtitle={t('Aklınıza takılanı yazıp takip edebilirsiniz.')}
+                action={t('Soru Sor')}
                 onAction={() => setShowModal(true)}
               />
             : filtered.map(q => (
@@ -86,24 +93,25 @@ export default function ExpertQAScreen() {
       </View>
 
       {/* Ask Modal */}
-      <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
+      <Sheet visible={showModal} onClose={() => setShowModal(false)}>
         <AskModal onClose={() => setShowModal(false)} onSuccess={handleAskSuccess} />
-      </Modal>
+      </Sheet>
 
       {/* Detail Modal */}
-      <Modal visible={!!selectedQuestion} animationType="slide" presentationStyle="pageSheet">
+      <Sheet visible={!!selectedQuestion} onClose={() => setSelectedQuestion(null)}>
         {selectedQuestion && (
           <QuestionDetail
             question={selectedQuestion}
             onClose={() => setSelectedQuestion(null)}
           />
         )}
-      </Modal>
+      </Sheet>
     </SafeAreaView>
   );
 }
 
 function QuestionCard({ question, onPress }) {
+  const { t, date } = useI18n();
   return (
     <TouchableOpacity
       style={[styles.questionCard, shadows.card]}
@@ -112,13 +120,13 @@ function QuestionCard({ question, onPress }) {
     >
       <View style={styles.qTop}>
         <View style={styles.catBadge}>
-          <Text style={styles.catText}>{question.category}</Text>
+          <Text style={styles.catText}>{t(question.category)}</Text>
         </View>
         <StatusBadge status={question.status} />
       </View>
-      <Text style={styles.questionText} numberOfLines={2}>{question.question}</Text>
+      <Text style={styles.questionText} numberOfLines={2}>{t(question.question)}</Text>
       <View style={styles.qMeta}>
-        <Text style={styles.qDate}>📅 {question.date}</Text>
+        <Text style={styles.qDate}>📅 {date(question.date)}</Text>
         {question.status === 'answered' && (
           <Text style={styles.expertName}>👩‍⚕️ {question.expertName}</Text>
         )}
@@ -126,7 +134,7 @@ function QuestionCard({ question, onPress }) {
       {question.answer && (
         <View style={styles.answerPreview}>
           <Text style={styles.answerPreviewText} numberOfLines={2}>
-            💡 {question.answer}
+            💡 {t(question.answer)}
           </Text>
         </View>
       )}
@@ -135,60 +143,64 @@ function QuestionCard({ question, onPress }) {
 }
 
 function QuestionDetail({ question, onClose }) {
+  const { t, date } = useI18n();
   return (
-    <SafeAreaView style={styles.detailSafe}>
+    <View style={styles.detailSafe}>
       <View style={styles.detailHeader}>
         <TouchableOpacity onPress={onClose}>
-          <Text style={styles.backBtn}>← Geri</Text>
+          <Text style={styles.backBtn}>{t('← Geri')}</Text>
         </TouchableOpacity>
         <StatusBadge status={question.status} />
       </View>
       <ScrollView style={styles.detailScroll}>
         <View style={styles.detailSection}>
-          <Text style={styles.detailLabel}>KATEGORİ</Text>
-          <Text style={styles.detailCategory}>{question.category}</Text>
+          <Text style={styles.detailLabel}>{t('KATEGORİ')}</Text>
+          <Text style={styles.detailCategory}>{t(question.category)}</Text>
         </View>
         <Divider />
         <View style={styles.detailSection}>
-          <Text style={styles.detailLabel}>SORU</Text>
-          <Text style={styles.detailQuestion}>{question.question}</Text>
-          <Text style={styles.qDate}>📅 {question.date}</Text>
+          <Text style={styles.detailLabel}>{t('SORU')}</Text>
+          <Text style={styles.detailQuestion}>{t(question.question)}</Text>
+          <Text style={styles.qDate}>📅 {date(question.date)}</Text>
         </View>
         {question.answer ? (
           <>
             <Divider />
             <View style={[styles.detailSection, styles.answerSection]}>
-              <Text style={[styles.detailLabel, { color: colors.success }]}>UZMAN YANITI</Text>
+              <Text style={[styles.detailLabel, { color: colors.success }]}>{t('ÖRNEK YANIT')}</Text>
               <View style={styles.expertInfo}>
                 <Text style={styles.expertEmoji}>👩‍⚕️</Text>
                 <View>
                   <Text style={styles.expertNameLarge}>{question.expertName}</Text>
-                  <Text style={styles.expertTitle}>{question.expertTitle}</Text>
+                  <Text style={styles.expertTitle}>{t(question.expertTitle)}</Text>
                 </View>
               </View>
-              <Text style={styles.answerText}>{question.answer}</Text>
+              <Text style={styles.answerText}>{t(question.answer)}</Text>
             </View>
           </>
         ) : (
           <View style={styles.pendingInfo}>
             <Text style={styles.pendingIcon}>⏳</Text>
-            <Text style={styles.pendingText}>Sorunuz uzman onayı bekleniyor. 24-48 saat içinde yanıtlanacak.</Text>
+            <Text style={styles.pendingText}>{t('Sorunuz kaydedildi. Bu demo sürümde bir doktora iletilmiyor; yanıta ihtiyacınız varsa aile hekiminize danışın.')}</Text>
           </View>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 function AskModal({ onClose, onSuccess }) {
+  const { t } = useI18n();
   const [question, setQuestion] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const timeout = useRef(null);
+  useEffect(() => () => clearTimeout(timeout.current), []);
 
   const validate = () => {
     const e = {};
-    if (!question.trim() || question.length < 20) e.question = 'Sorunuz en az 20 karakter olmalıdır.';
+    if (question.trim().length < 20) e.question = 'Sorunuz en az 20 karakter olmalıdır.';
     if (!selectedCategory) e.category = 'Lütfen bir kategori seçin.';
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -197,14 +209,14 @@ function AskModal({ onClose, onSuccess }) {
   const handleSubmit = () => {
     if (!validate()) return;
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
+    // Sunucu olmadığı için gönderme süresi taklit ediliyor
+    timeout.current = setTimeout(() => {
       const newQuestion = {
         id: `q${Date.now()}`,
         question: question.trim(),
         category: selectedCategory,
         status: 'pending',
-        date: new Date().toISOString().split('T')[0],
+        date: todayISO(),
         answer: null,
         expertName: null,
         expertTitle: null,
@@ -215,35 +227,35 @@ function AskModal({ onClose, onSuccess }) {
   };
 
   return (
-    <SafeAreaView style={styles.modalSafe}>
+    <View style={styles.modalSafe}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <View style={styles.modalHeader}>
-          <Text style={styles.modalTitle}>Soru Sor</Text>
-          <TouchableOpacity onPress={onClose}>
+          <Text style={styles.modalTitle}>{t('Soru Sor')}</Text>
+          <TouchableOpacity onPress={onClose} accessibilityLabel={t('Kapat')}>
             <Text style={styles.modalClose}>✕</Text>
           </TouchableOpacity>
         </View>
 
-        <ScrollView style={styles.modalBody}>
+        <ScrollView style={styles.modalBody} keyboardShouldPersistTaps="handled">
           {/* Category */}
-          <Text style={styles.inputLabel}>Kategori *</Text>
+          <Text style={styles.inputLabel}>{t('Kategori *')}</Text>
           <View style={styles.categoryGrid}>
             {categories.map(cat => (
               <CategoryChip
                 key={cat}
-                label={cat}
+                label={t(cat)}
                 selected={selectedCategory === cat}
                 onPress={() => setSelectedCategory(cat)}
               />
             ))}
           </View>
-          {errors.category && <Text style={styles.errorText}>{errors.category}</Text>}
+          {errors.category && <Text style={styles.errorText}>{t(errors.category)}</Text>}
 
           {/* Question Input */}
-          <Text style={styles.inputLabel}>Sorunuz *</Text>
+          <Text style={styles.inputLabel}>{t('Sorunuz *')}</Text>
           <TextInput
             style={[styles.textArea, errors.question && styles.inputError]}
-            placeholder="Sorunuzu buraya yazın... (min. 20 karakter)"
+            placeholder={t('Sorunuzu buraya yazın... (min. 20 karakter)')}
             placeholderTextColor={colors.textLight}
             multiline
             numberOfLines={5}
@@ -252,19 +264,19 @@ function AskModal({ onClose, onSuccess }) {
             maxLength={1000}
           />
           <Text style={styles.charCount}>{question.length}/1000</Text>
-          {errors.question && <Text style={styles.errorText}>{errors.question}</Text>}
+          {errors.question && <Text style={styles.errorText}>{t(errors.question)}</Text>}
 
           {/* Info box */}
           <View style={styles.infoBox}>
             <Text style={styles.infoText}>
-              ℹ️ Sorularınız gizli tutulur. Uzman doktorlarımız 24-48 saat içinde yanıtlar. Bu platform acil tıbbi durumlar için uygun değildir.
+              {t('ℹ️ Bu bir demo: sorunuz yalnızca bu cihaza kaydedilir, bir doktora gitmez. Acil durumda 112\'yi arayın.')}
             </Text>
           </View>
 
-          <Button title="Soru Gönder" onPress={handleSubmit} loading={loading} style={{ margin: spacing.md }} />
+          <Button title={t('Soru Gönder')} onPress={handleSubmit} loading={loading} style={{ margin: spacing.md }} />
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -276,6 +288,7 @@ const styles = StyleSheet.create({
   headerSub: { ...typography.bodySmall, color: colors.textSecondary, marginTop: 2 },
   askBtn: { backgroundColor: colors.primary, paddingHorizontal: 18, paddingVertical: 10, borderRadius: radius.full },
   askBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  filterScroll: { flexGrow: 0, flexShrink: 0 },
   filters: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.xs },
 
   statsRow: { flexDirection: 'row', marginHorizontal: spacing.md, marginBottom: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, ...shadows.card, borderWidth: 1, borderColor: colors.border },

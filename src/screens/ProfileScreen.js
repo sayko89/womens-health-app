@@ -1,130 +1,139 @@
 // src/screens/ProfileScreen.js
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  View, Text, StyleSheet, SafeAreaView, ScrollView,
-  TouchableOpacity, Alert, Switch,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Share, Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppState } from '../state/AppState';
+import { LANGUAGES, useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
-import { Divider } from '../components';
+import { confirm, notify } from '../utils/dialog';
+import { todayISO } from '../utils/date';
+import { CategoryChip, Divider, Notice } from '../components';
+import { version } from '../../package.json';
 
-const MOCK_USER = {
-  name: 'Kullanıcı Adı',
-  email: 'kullanici@email.com',
-  joinDate: 'Ocak 2024',
-  testsUploaded: 2,
-  questionsAsked: 3,
-};
+export default function ProfileScreen() {
+  const { t, lang } = useI18n();
+  const { state, update, clearAll, saveFailed } = useAppState();
+  const { settings } = state;
+  const setSetting = (key) => (value) => update('settings', (s) => ({ ...s, [key]: value }));
 
-export default function ProfileScreen({ navigation }) {
-  const [notifications, setNotifications] = useState(true);
-  const [reminders, setReminders] = useState(true);
-
-  const handleLogout = () => {
-    Alert.alert('Çıkış Yap', 'Hesabınızdan çıkmak istiyor musunuz?', [
-      { text: 'İptal', style: 'cancel' },
-      { text: 'Çıkış Yap', style: 'destructive', onPress: () => Alert.alert('Çıkış yapıldı (demo)') },
-    ]);
+  const exportData = async () => {
+    const json = JSON.stringify({ exportedAt: todayISO(), ...state }, null, 2);
+    try {
+      if (Platform.OS === 'web') {
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        const link = Object.assign(document.createElement('a'), { href: url, download: 'saglik-verilerim.json' });
+        link.click();
+        URL.revokeObjectURL(url);
+      } else {
+        await Share.share({ title: t('Sağlık verilerim'), message: json });
+      }
+    } catch (e) {
+      notify(t('Hata'), t('Veriler dışa aktarılamadı.'));
+    }
   };
 
-  const handleDeleteAccount = () => {
-    Alert.alert(
-      '⚠️ Hesabı Sil',
-      'Bu işlem geri alınamaz. Tüm verileriniz (belgeler, sorular, geçmiş) kalıcı olarak silinecektir.',
-      [
-        { text: 'İptal', style: 'cancel' },
-        { text: 'Hesabı Sil', style: 'destructive', onPress: () => Alert.alert('Hesap silindi (demo)') },
-      ]
-    );
-  };
+  const handleDelete = () =>
+    confirm({
+      title: t('⚠️ Tüm Verileri Sil'),
+      message: t('Döngü kayıtları, belgeler, sorular ve zamanlayıcı geçmişi bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.'),
+      confirmLabel: t('Hepsini Sil'),
+      cancelLabel: t('İptal'),
+      onConfirm: clearAll,
+    });
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {/* Profile Header */}
         <View style={styles.profileHeader}>
           <View style={styles.avatarRing}>
             <Text style={styles.avatarEmoji}>👤</Text>
           </View>
-          <Text style={styles.userName}>{MOCK_USER.name}</Text>
-          <Text style={styles.userEmail}>{MOCK_USER.email}</Text>
-          <Text style={styles.joinDate}>📅 {MOCK_USER.joinDate}'dan beri üye</Text>
+          <Text style={styles.userName}>{t('Bu Cihaz')}</Text>
+          <Text style={styles.userEmail}>{t('Üyelik yok, veriler telefonunda')}</Text>
         </View>
 
         {/* Stats */}
         <View style={styles.statsRow}>
           {[
-            { icon: '🧪', value: MOCK_USER.testsUploaded, label: 'Test Yüklendi' },
-            { icon: '💬', value: MOCK_USER.questionsAsked, label: 'Soru Soruldu' },
-            { icon: '📚', value: 4, label: 'Makale Okundu' },
+            { icon: '🧪', value: state.uploads.length, label: 'Belge' },
+            { icon: '💬', value: state.questions.length, label: 'Soru' },
+            { icon: '📚', value: state.readArticles.length, label: 'Makale Okundu' },
           ].map(s => (
             <View key={s.label} style={styles.statBox}>
               <Text style={styles.statIcon}>{s.icon}</Text>
               <Text style={styles.statValue}>{s.value}</Text>
-              <Text style={styles.statLabel}>{s.label}</Text>
+              <Text style={styles.statLabel}>{t(s.label)}</Text>
             </View>
           ))}
         </View>
 
+        {saveFailed && <Notice icon="⚠️" style={{ marginBottom: spacing.md }}>{t('Son değişiklikler cihaza kaydedilemedi. Telefonunuzda boş yer olduğundan emin olun.')}</Notice>}
+
+        {/* Dil: iki dilde de okunabilsin diye başlık çevrilmiyor */}
+        <Text style={styles.sectionTitle}>🌐 Dil / Language</Text>
+        <View style={styles.languages}>
+          {LANGUAGES.map((l) => (
+            <CategoryChip key={l.code} label={l.label} selected={lang === l.code} onPress={() => setSetting('lang')(l.code)} />
+          ))}
+        </View>
+
         {/* Settings */}
-        <Text style={styles.sectionTitle}>Bildirim Ayarları</Text>
+        <Text style={styles.sectionTitle}>{t('Bildirim Ayarları')}</Text>
         <View style={styles.settingsCard}>
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>🔔 Uzman Yanıtları</Text>
-              <Text style={styles.settingDesc}>Sorularınız yanıtlandığında bildirim al</Text>
+              <Text style={styles.settingLabel}>{t('🔔 Uzman Yanıtları')}</Text>
+              <Text style={styles.settingDesc}>{t('Sunucu bağlandığında kullanılacak')}</Text>
             </View>
             <Switch
-              value={notifications}
-              onValueChange={setNotifications}
+              value={settings.answers}
+              onValueChange={setSetting('answers')}
               trackColor={{ false: colors.border, true: colors.primaryLight }}
-              thumbColor={notifications ? colors.primary : '#f4f3f4'}
+              thumbColor={settings.answers ? colors.primary : '#f4f3f4'}
             />
           </View>
           <Divider />
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>⏰ Zamanlayıcı Bildirimleri</Text>
-              <Text style={styles.settingDesc}>İlaç ve randevu hatırlatmaları</Text>
+              <Text style={styles.settingLabel}>{t('⏰ Zamanlayıcı Bildirimleri')}</Text>
+              <Text style={styles.settingDesc}>{t('Süre dolunca telefon bildirimi')}</Text>
             </View>
             <Switch
-              value={reminders}
-              onValueChange={setReminders}
+              value={settings.reminders}
+              onValueChange={setSetting('reminders')}
               trackColor={{ false: colors.border, true: colors.primaryLight }}
-              thumbColor={reminders ? colors.primary : '#f4f3f4'}
+              thumbColor={settings.reminders ? colors.primary : '#f4f3f4'}
             />
           </View>
         </View>
 
-        {/* Account Actions */}
-        <Text style={styles.sectionTitle}>Hesap</Text>
+        {/* Veriler */}
+        <Text style={styles.sectionTitle}>{t('Verilerim')}</Text>
         <View style={styles.settingsCard}>
-          {[
-            { icon: '🔒', label: 'Şifre Değiştir', onPress: () => Alert.alert('Şifre değiştir (demo)'), color: colors.text },
-            { icon: '📤', label: 'Verilerimi Dışa Aktar', onPress: () => Alert.alert('Dışa aktarma (demo)'), color: colors.text },
-            { icon: '🚪', label: 'Çıkış Yap', onPress: handleLogout, color: colors.warning },
-          ].map((item, i, arr) => (
-            <React.Fragment key={item.label}>
-              <TouchableOpacity style={styles.actionRow} onPress={item.onPress} activeOpacity={0.7}>
-                <Text style={styles.actionIcon}>{item.icon}</Text>
-                <Text style={[styles.actionLabel, { color: item.color }]}>{item.label}</Text>
-                <Text style={styles.actionArrow}>›</Text>
-              </TouchableOpacity>
-              {i < arr.length - 1 && <Divider />}
-            </React.Fragment>
-          ))}
+          <TouchableOpacity style={styles.actionRow} onPress={exportData} activeOpacity={0.7}>
+            <Text style={styles.actionIcon}>📤</Text>
+            <View style={styles.settingInfo}>
+              <Text style={styles.actionLabel}>{t('Verilerimi Dışa Aktar')}</Text>
+              <Text style={styles.settingDesc}>{t('Tüm kayıtlar JSON olarak')}</Text>
+            </View>
+            <Text style={styles.actionArrow}>›</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Danger Zone */}
         <View style={styles.dangerCard}>
-          <Text style={styles.dangerTitle}>⚠️ Tehlikeli Bölge</Text>
-          <Text style={styles.dangerDesc}>Hesabınızı silmek tüm verilerinizi kalıcı olarak kaldırır.</Text>
-          <TouchableOpacity style={styles.deleteBtn} onPress={handleDeleteAccount}>
-            <Text style={styles.deleteBtnText}>Hesabı Kalıcı Olarak Sil</Text>
+          <Text style={styles.dangerTitle}>{t('⚠️ Verileri Sil')}</Text>
+          <Text style={styles.dangerDesc}>{t('Bu cihazdaki tüm kayıtlarınızı kalıcı olarak kaldırır.')}</Text>
+          <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
+            <Text style={styles.deleteBtnText}>{t('Tüm Verilerimi Sil')}</Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.version}>Women's Health App v1.0.0 · Built with ❤️</Text>
+        <Text style={styles.version}>Women's Health App v{version}</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -143,7 +152,6 @@ const styles = StyleSheet.create({
   avatarEmoji: { fontSize: 40 },
   userName: { ...typography.h2, color: colors.text },
   userEmail: { ...typography.body, color: colors.textSecondary, marginTop: 4 },
-  joinDate: { ...typography.bodySmall, color: colors.textLight, marginTop: 4 },
 
   statsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
   statBox: {
@@ -157,6 +165,8 @@ const styles = StyleSheet.create({
 
   sectionTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm, marginTop: spacing.sm },
 
+  languages: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
+
   settingsCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg,
     borderWidth: 1, borderColor: colors.border, marginBottom: spacing.lg, ...shadows.card,
@@ -168,7 +178,7 @@ const styles = StyleSheet.create({
 
   actionRow: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.sm },
   actionIcon: { fontSize: 20, width: 28 },
-  actionLabel: { ...typography.label, flex: 1, fontSize: 15 },
+  actionLabel: { ...typography.label, color: colors.text, fontSize: 15 },
   actionArrow: { fontSize: 20, color: colors.textLight },
 
   dangerCard: {
@@ -176,7 +186,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#FECACA', padding: spacing.md, marginBottom: spacing.lg,
   },
   dangerTitle: { ...typography.label, color: colors.error, marginBottom: 6 },
-  dangerDesc: { ...typography.bodySmall, color: '#9CA3AF', marginBottom: spacing.md },
+  dangerDesc: { ...typography.bodySmall, color: colors.textSecondary, marginBottom: spacing.md },
   deleteBtn: { backgroundColor: colors.error, borderRadius: radius.md, padding: spacing.md, alignItems: 'center' },
   deleteBtnText: { color: '#fff', fontWeight: '700' },
 

@@ -3,8 +3,14 @@
 import React from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, SafeAreaView, StatusBar,
+  StyleSheet, Linking,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppState } from '../state/AppState';
+import { summarizeCycle } from '../utils/cycle';
+import { todayISO } from '../utils/date';
+import { notify } from '../utils/dialog';
+import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 
 const modules = [
@@ -21,7 +27,7 @@ const modules = [
     id: 'expert',
     icon: '💬',
     title: 'Uzman Sor',
-    subtitle: 'Doktorlara soru sor, yanıt al',
+    subtitle: 'Sorunu yaz, yanıtını takip et',
     color: '#9C27B0',
     bg: '#F3E5F5',
     tab: 'ExpertQA',
@@ -30,7 +36,7 @@ const modules = [
     id: 'upload',
     icon: '🧪',
     title: 'Test Yükle',
-    subtitle: 'Lab sonuçlarını güvenli yükle',
+    subtitle: 'Lab sonuçlarını tek listede tut',
     color: '#3B82F6',
     bg: '#EFF6FF',
     tab: 'Upload',
@@ -47,15 +53,33 @@ const modules = [
 ];
 
 const quickTips = [
-  { icon: '🎗️', text: 'Ayda bir meme muayenesi yapın' },
-  { icon: '💧', text: 'Günde 8 bardak su için' },
-  { icon: '🚶‍♀️', text: '30 dk yürüyüş kanser riskini azaltır' },
+  { icon: '🎗️', text: 'Ayda bir kendi kendine meme muayenesi yapın' },
+  { icon: '🗓️', text: '30-65 yaş arasındaysanız 5 yılda bir HPV testi ücretsiz' },
+  { icon: '🚶‍♀️', text: 'Düzenli yürüyüş kanser riskini azaltmaya yardımcı olur' },
 ];
 
+const hotlines = [
+  { number: '112', title: 'Acil Çağrı', subtitle: 'Acil durumda hemen arayın', icon: '🆘', urgent: true },
+  { number: '182', title: 'MHRS Randevu', subtitle: 'Hastane ve aile hekimi randevusu', icon: '🏥' },
+];
+
+const call = (number, t) =>
+  Linking.openURL(`tel:${number}`).catch(() => notify(t('Arama başlatılamadı'), t('Lütfen {number} numarasını elle arayın.', { number })));
+
+function cycleSubtitle({ next, daysLeft }, t) {
+  if (!next) return t('İlk adet gününü işaretleyerek başla');
+  if (daysLeft > 0) return t('Sonraki adete yaklaşık {n} gün', { n: daysLeft });
+  return daysLeft === 0 ? t('Adet bugün bekleniyor') : t('Beklenen günden {n} gün geçti', { n: -daysLeft });
+}
+
 export default function HomeScreen({ navigation }) {
+  const { t } = useI18n();
+  const { state } = useAppState();
+  const cycle = summarizeCycle(state.periodDays, todayISO());
+  const awarenessMonth = new Date().getMonth() === 9;
+
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
@@ -64,11 +88,12 @@ export default function HomeScreen({ navigation }) {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>Merhaba 👋</Text>
-            <Text style={styles.tagline}>Sağlığın için buradayız</Text>
+            <Text style={styles.greeting}>{t('Merhaba 👋')}</Text>
+            <Text style={styles.tagline}>{t('Sağlığın için buradayız')}</Text>
           </View>
           <TouchableOpacity
             style={styles.profileBtn}
+            accessibilityLabel={t('Profil')}
             onPress={() => navigation.navigate('Profile')}
           >
             <Text style={styles.profileEmoji}>👤</Text>
@@ -78,20 +103,32 @@ export default function HomeScreen({ navigation }) {
         {/* Hero Banner */}
         <View style={styles.heroBanner}>
           <View style={styles.heroContent}>
-            <Text style={styles.heroLabel}>🎗️ Farkındalık Ayı</Text>
-            <Text style={styles.heroTitle}>Erken teşhis{'\n'}hayat kurtarır.</Text>
+            <Text style={styles.heroLabel}>{awarenessMonth ? t('🎗️ Meme Kanseri Farkındalık Ayı') : t('🎗️ Kanser Farkındalığı')}</Text>
+            <Text style={styles.heroTitle}>{t('Erken teşhis\nhayat kurtarır.')}</Text>
             <TouchableOpacity
               style={styles.heroButton}
               onPress={() => navigation.navigate('Education')}
             >
-              <Text style={styles.heroButtonText}>Daha Fazla Bilgi →</Text>
+              <Text style={styles.heroButtonText}>{t('Daha Fazla Bilgi →')}</Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.heroIllustration}>🌸</Text>
         </View>
 
         {/* Modules Grid */}
-        <Text style={styles.sectionTitle}>Modüller</Text>
+        <Text style={styles.sectionTitle}>{t('Modüller')}</Text>
+        <TouchableOpacity
+          style={[styles.cycleCard, shadows.card]}
+          activeOpacity={0.82}
+          onPress={() => navigation.navigate('Cycle')}
+        >
+          <Text style={styles.cycleIcon}>🌙</Text>
+          <View style={styles.emergencyTextBlock}>
+            <Text style={styles.cycleTitle}>{t('Döngü Takibi')}</Text>
+            <Text style={styles.moduleSubtitle}>{cycleSubtitle(cycle, t)}</Text>
+          </View>
+          <Text style={styles.cycleArrow}>›</Text>
+        </TouchableOpacity>
         <View style={styles.grid}>
           {modules.map((m) => (
             <TouchableOpacity
@@ -101,32 +138,41 @@ export default function HomeScreen({ navigation }) {
               onPress={() => navigation.navigate(m.tab)}
             >
               <Text style={styles.moduleIcon}>{m.icon}</Text>
-              <Text style={[styles.moduleTitle, { color: m.color }]}>{m.title}</Text>
-              <Text style={styles.moduleSubtitle}>{m.subtitle}</Text>
+              <Text style={[styles.moduleTitle, { color: m.color }]}>{t(m.title)}</Text>
+              <Text style={styles.moduleSubtitle}>{t(m.subtitle)}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Quick Tips */}
-        <Text style={styles.sectionTitle}>Günün İpuçları</Text>
+        <Text style={styles.sectionTitle}>{t('Günün İpuçları')}</Text>
         <View style={styles.tipsCard}>
           {quickTips.map((tip, i) => (
             <View key={i} style={[styles.tipRow, i < quickTips.length - 1 && styles.tipBorder]}>
               <Text style={styles.tipIcon}>{tip.icon}</Text>
-              <Text style={styles.tipText}>{tip.text}</Text>
+              <Text style={styles.tipText}>{t(tip.text)}</Text>
             </View>
           ))}
         </View>
 
-        {/* Emergency */}
-        <TouchableOpacity style={styles.emergencyCard} activeOpacity={0.85}>
-          <Text style={styles.emergencyIcon}>🆘</Text>
-          <View style={styles.emergencyTextBlock}>
-            <Text style={styles.emergencyTitle}>Acil Yardım Hattı</Text>
-            <Text style={styles.emergencySubtitle}>182 · Sağlık Bakanlığı ALO</Text>
-          </View>
-          <Text style={styles.emergencyArrow}>→</Text>
-        </TouchableOpacity>
+        {/* Hatlar */}
+        {hotlines.map((h) => (
+          <TouchableOpacity
+            key={h.number}
+            style={[styles.emergencyCard, !h.urgent && styles.hotlineCard]}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={t('{title}, {number} numarasını ara', { title: t(h.title), number: h.number })}
+            onPress={() => call(h.number, t)}
+          >
+            <Text style={styles.emergencyIcon}>{h.icon}</Text>
+            <View style={styles.emergencyTextBlock}>
+              <Text style={[styles.emergencyTitle, !h.urgent && { color: colors.text }]}>{t(h.title)} · {h.number}</Text>
+              <Text style={styles.emergencySubtitle}>{t(h.subtitle)}</Text>
+            </View>
+            <Text style={[styles.emergencyArrow, !h.urgent && { color: colors.textSecondary }]}>{t('Ara')}</Text>
+          </TouchableOpacity>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );
@@ -174,6 +220,15 @@ const styles = StyleSheet.create({
 
   sectionTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm, marginTop: spacing.xs },
 
+  cycleCard: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+    backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md,
+    borderWidth: 1, borderColor: colors.border, marginBottom: spacing.sm,
+  },
+  cycleIcon: { fontSize: 30 },
+  cycleTitle: { ...typography.label, fontSize: 15, color: colors.primaryDark, marginBottom: 3 },
+  cycleArrow: { fontSize: 24, color: colors.primary },
+
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
   moduleCard: {
     width: '47.5%', borderRadius: radius.lg, padding: spacing.md,
@@ -203,10 +258,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
+  hotlineCard: { backgroundColor: colors.surface, borderColor: colors.border },
   emergencyIcon: { fontSize: 28 },
   emergencyTextBlock: { flex: 1 },
   emergencyTitle: { ...typography.label, color: colors.error, fontSize: 15 },
-  emergencySubtitle: { ...typography.bodySmall, color: '#9CA3AF' },
-  emergencyArrow: { fontSize: 18, color: colors.error, fontWeight: '700' },
+  emergencySubtitle: { ...typography.bodySmall, color: colors.textSecondary },
+  emergencyArrow: { fontSize: 15, color: colors.error, fontWeight: '700' },
 });
