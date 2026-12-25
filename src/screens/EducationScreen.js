@@ -3,25 +3,32 @@
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, SafeAreaView, Modal, StatusBar,
+  StyleSheet,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppState } from '../state/AppState';
 import { educationArticles } from '../data/mockData';
 import { colors, spacing, radius, shadows, typography } from '../theme';
-import { CategoryChip, SectionHeader } from '../components';
+import { CategoryChip, Sheet } from '../components';
 
 const allCategories = ['Tümü', ...new Set(educationArticles.map(a => a.category))];
 
 export default function EducationScreen() {
   const [selectedCategory, setSelectedCategory] = useState('Tümü');
   const [selectedArticle, setSelectedArticle] = useState(null);
+  const { state, update } = useAppState();
+
+  const openArticle = (article) => {
+    setSelectedArticle(article);
+    update('readArticles', (ids) => (ids.includes(article.id) ? ids : [...ids, article.id]));
+  };
 
   const filtered = selectedCategory === 'Tümü'
     ? educationArticles
     : educationArticles.filter(a => a.category === selectedCategory);
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
@@ -32,6 +39,7 @@ export default function EducationScreen() {
         {/* Category Filter */}
         <ScrollView
           horizontal
+          style={styles.filterScroll}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filterRow}
         >
@@ -51,31 +59,27 @@ export default function EducationScreen() {
             <ArticleCard
               key={article.id}
               article={article}
-              onPress={() => setSelectedArticle(article)}
+              read={state.readArticles.includes(article.id)}
+              onPress={() => openArticle(article)}
             />
           ))}
         </ScrollView>
       </View>
 
       {/* Article Detail Modal */}
-      <Modal
-        visible={!!selectedArticle}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setSelectedArticle(null)}
-      >
+      <Sheet visible={!!selectedArticle} onClose={() => setSelectedArticle(null)}>
         {selectedArticle && (
           <ArticleDetail
             article={selectedArticle}
             onClose={() => setSelectedArticle(null)}
           />
         )}
-      </Modal>
+      </Sheet>
     </SafeAreaView>
   );
 }
 
-function ArticleCard({ article, onPress }) {
+function ArticleCard({ article, read, onPress }) {
   return (
     <TouchableOpacity
       style={[styles.articleCard, shadows.card]}
@@ -94,7 +98,7 @@ function ArticleCard({ article, onPress }) {
           </View>
           <Text style={styles.articleTitle}>{article.title}</Text>
           <Text style={styles.articleSummary} numberOfLines={2}>{article.summary}</Text>
-          <Text style={styles.readTime}>⏱ {article.readTime} okuma</Text>
+          <Text style={styles.readTime}>⏱ {article.readTime} okuma{read ? ' · ✓ Okundu' : ''}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -103,7 +107,7 @@ function ArticleCard({ article, onPress }) {
 
 function ArticleDetail({ article, onClose }) {
   return (
-    <SafeAreaView style={styles.detailSafe}>
+    <View style={styles.detailSafe}>
       {/* Detail Header */}
       <View style={[styles.detailHeader, { backgroundColor: article.categoryColor }]}>
         <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -134,7 +138,7 @@ function ArticleDetail({ article, onClose }) {
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -144,6 +148,7 @@ const styles = StyleSheet.create({
   header: { padding: spacing.md, paddingBottom: spacing.sm },
   headerTitle: { ...typography.h2, color: colors.text },
   headerSub: { ...typography.bodySmall, color: colors.textSecondary, marginTop: 2 },
+  filterScroll: { flexGrow: 0, flexShrink: 0 },
   filterRow: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.xs },
   list: { padding: spacing.md, paddingTop: 0, paddingBottom: spacing.xxl },
 

@@ -1,98 +1,83 @@
 // src/screens/UploadScreen.js
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
-  FlatList, Alert, Platform,
+  View, Text, TouchableOpacity, StyleSheet, FlatList,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { colors, spacing, radius, shadows, typography } from '../theme';
-import { Button, StatusBadge, EmptyState, LoadingSpinner } from '../components';
-
-const MOCK_UPLOADS = [
-  { id: 'u1', name: 'Kan_Tahlili_Ocak.pdf', type: 'pdf', size: '1.2 MB', date: '2024-01-20', status: 'uploaded' },
-  { id: 'u2', name: 'Mamografi_Sonucu.jpg', type: 'image', size: '3.4 MB', date: '2024-01-15', status: 'uploaded' },
-];
+import { useAppState } from '../state/AppState';
+import { formatDate, todayISO } from '../utils/date';
+import { fileType, formatSize } from '../utils/format';
+import { confirm, notify } from '../utils/dialog';
+import { StatusBadge, EmptyState, Notice } from '../components';
 
 export default function UploadScreen() {
-  const [uploads, setUploads] = useState(MOCK_UPLOADS);
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
+  const { state, update } = useAppState();
+  const { uploads } = state;
+  const [progress, setProgress] = useState(null); // null: ekleme yok
+  const interval = useRef(null);
+  const uploading = progress !== null;
 
-  const pickFromGallery = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('İzin Gerekli', 'Fotoğraf galerisine erişim izni gerekiyor.');
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.8,
-    });
-    if (!result.canceled) simulateUpload(result.assets[0].fileName || 'Goruntu.jpg', 'image');
-  };
+  useEffect(() => () => clearInterval(interval.current), []);
 
-  const pickFromCamera = async () => {
-    const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('İzin Gerekli', 'Kamera erişim izni gerekiyor.');
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({ quality: 0.8 });
-    if (!result.canceled) simulateUpload('Kamera_Foto.jpg', 'image');
-  };
-
-  const pickDocument = async () => {
+  // Seçiciyi açar; izin ve hata durumlarını tek yerde ele alır.
+  const pick = async (open, permission) => {
     try {
-      const result = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'] });
-      if (result.assets && result.assets.length > 0) {
-        simulateUpload(result.assets[0].name, 'pdf');
+      if (permission && !(await permission()).granted) {
+        notify('İzin Gerekli', 'Bu özelliği kullanmak için telefon ayarlarından izin verin.');
+        return;
       }
+      const result = await open();
+      if (!result.canceled && result.assets?.length) addFile(result.assets[0]);
     } catch (e) {
-      Alert.alert('Hata', 'Dosya seçilirken bir sorun oluştu.');
+      notify('Hata', 'Dosya seçilirken bir sorun oluştu.');
     }
   };
 
-  const simulateUpload = (fileName, type) => {
-    setUploading(true);
-    setUploadProgress(0);
-    const interval = setInterval(() => {
-      setUploadProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setUploading(false);
-          const newUpload = {
-            id: `u${Date.now()}`,
-            name: fileName,
-            type,
-            size: `${(Math.random() * 4 + 0.5).toFixed(1)} MB`,
-            date: new Date().toISOString().split('T')[0],
-            status: 'uploaded',
-          };
-          setUploads(prev => [newUpload, ...prev]);
-          Alert.alert('✅ Başarılı', `"${fileName}" başarıyla yüklendi.`);
-          return 0;
-        }
-        return prev + 12;
-      });
-    }, 150);
+  const pickFromCamera = () =>
+    pick(() => ImagePicker.launchCameraAsync({ quality: 0.8 }), ImagePicker.requestCameraPermissionsAsync);
+  const pickFromGallery = () =>
+    pick(() => ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 }));
+  const pickDocument = () =>
+    pick(() => DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'] }));
+
+  // Sunucu yok: ilerleme çubuğu taklit, listeye dosyanın adı, türü ve gerçek boyutu yazılıyor.
+  const addFile = (asset) => {
+    const date = todayISO();
+    const name = asset.name || asset.fileName || `Foto_${date}.jpg`;
+    let pct = 0;
+    setProgress(0);
+    interval.current = setInterval(() => {
+      pct += 20;
+      setProgress(pct);
+      if (pct < 100) return;
+      clearInterval(interval.current);
+      setProgress(null);
+      update('uploads', (list) => [{
+        id: `u${Date.now()}`,
+        name,
+        type: fileType(name, asset.mimeType),
+        size: formatSize(asset.size ?? asset.fileSize),
+        date,
+        status: 'uploaded',
+      }, ...list]);
+    }, 120);
   };
 
-  const deleteUpload = (id) => {
-    Alert.alert('Dosyayı Sil', 'Bu belgeyi silmek istediğinizden emin misiniz?', [
-      { text: 'İptal', style: 'cancel' },
-      { text: 'Sil', style: 'destructive', onPress: () => setUploads(prev => prev.filter(u => u.id !== id)) },
-    ]);
-  };
+  const deleteUpload = (item) =>
+    confirm('Belgeyi Sil', `"${item.name}" listeden silinsin mi?`, 'Sil', () =>
+      update('uploads', (list) => list.filter((u) => u.id !== item.id)));
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>🧪 Test Yükle</Text>
-          <Text style={styles.headerSub}>Lab sonuçlarınızı güvenli saklayın</Text>
+          <Text style={styles.headerSub}>Lab sonuçlarınızı tek listede toplayın</Text>
         </View>
 
         {/* Upload Buttons */}
@@ -121,25 +106,23 @@ export default function UploadScreen() {
           {uploading && (
             <View style={styles.progressContainer}>
               <View style={styles.progressHeader}>
-                <Text style={styles.progressLabel}>Yükleniyor...</Text>
-                <Text style={styles.progressPct}>{Math.min(uploadProgress, 100)}%</Text>
+                <Text style={styles.progressLabel}>Ekleniyor...</Text>
+                <Text style={styles.progressPct}>{progress}%</Text>
               </View>
               <View style={styles.progressTrack}>
-                <View style={[styles.progressBar, { width: `${Math.min(uploadProgress, 100)}%` }]} />
+                <View style={[styles.progressBar, { width: `${progress}%` }]} />
               </View>
             </View>
           )}
         </View>
 
-        {/* Security Notice */}
-        <View style={styles.securityBadge}>
-          <Text style={styles.securityIcon}>🔒</Text>
-          <Text style={styles.securityText}>Belgeleriniz uçtan uca şifreli olarak güvenle saklanır.</Text>
-        </View>
+        <Notice style={styles.notice}>
+          Demo: belgenin içeriği hiçbir yere yüklenmez, yalnızca adı ve boyutu bu cihazda listelenir.
+        </Notice>
 
         {/* Upload History */}
         <Text style={[styles.sectionTitle, { paddingHorizontal: spacing.md }]}>
-          Yüklenen Belgeler ({uploads.length})
+          Belgeler ({uploads.length})
         </Text>
         <FlatList
           data={uploads}
@@ -147,7 +130,7 @@ export default function UploadScreen() {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <EmptyState icon="📁" title="Henüz Belge Yok" subtitle="Yukarıdan ilk belgenizi yükleyin." />
+            <EmptyState icon="📁" title="Henüz Belge Yok" subtitle="Yukarıdan ilk belgenizi ekleyin." />
           }
           renderItem={({ item }) => (
             <View style={[styles.uploadCard, shadows.card]}>
@@ -156,10 +139,10 @@ export default function UploadScreen() {
               </View>
               <View style={styles.fileInfo}>
                 <Text style={styles.fileName} numberOfLines={1}>{item.name}</Text>
-                <Text style={styles.fileMeta}>{item.size} · {item.date}</Text>
+                <Text style={styles.fileMeta}>{item.size} · {formatDate(item.date)}</Text>
                 <StatusBadge status={item.status} />
               </View>
-              <TouchableOpacity onPress={() => deleteUpload(item.id)} style={styles.deleteBtn}>
+              <TouchableOpacity onPress={() => deleteUpload(item)} accessibilityLabel={`${item.name} belgesini sil`} style={styles.deleteBtn}>
                 <Text style={styles.deleteBtnText}>🗑️</Text>
               </TouchableOpacity>
             </View>
@@ -195,14 +178,7 @@ const styles = StyleSheet.create({
   progressTrack: { height: 8, backgroundColor: colors.primaryLight, borderRadius: 4, overflow: 'hidden' },
   progressBar: { height: '100%', backgroundColor: colors.primary, borderRadius: 4 },
 
-  securityBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: '#F0FDF4', borderRadius: radius.md,
-    marginHorizontal: spacing.md, padding: spacing.sm,
-    marginBottom: spacing.md, borderWidth: 1, borderColor: '#BBF7D0',
-  },
-  securityIcon: { fontSize: 18 },
-  securityText: { ...typography.bodySmall, color: '#166534', flex: 1 },
+  notice: { marginHorizontal: spacing.md, marginBottom: spacing.md },
 
   list: { padding: spacing.md, paddingTop: 0, paddingBottom: spacing.xxl },
   uploadCard: {

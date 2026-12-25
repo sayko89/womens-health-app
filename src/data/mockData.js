@@ -12,7 +12,7 @@ export const educationArticles = [
     content: [
       {
         subtitle: 'Meme Kanseri Nedir?',
-        text: 'Meme kanseri, meme hücrelerinin kontrolsüz çoğalmasıyla oluşur. Kadınlarda en sık görülen kanser türlerinden biridir. Erken teşhis ile tedavi başarı oranı %95\'in üzerindedir.',
+        text: 'Meme kanseri, meme hücrelerinin kontrolsüz çoğalmasıyla oluşur. Kadınlarda en sık görülen kanser türlerinden biridir. Erken evrede yakalandığında tedavi şansı belirgin biçimde artar.',
       },
       {
         subtitle: 'Risk Faktörleri',
@@ -24,11 +24,11 @@ export const educationArticles = [
       },
       {
         subtitle: 'Kendi Kendine Muayene',
-        text: 'Her ay adet bittikten 3-5 gün sonra düzenli kendi kendine meme muayenesi yapılmalıdır. Duş altında veya yatarken yapılabilir. Herhangi bir şüpheli bulguda hemen doktora başvurun.',
+        text: 'Ayda bir, adet bittikten birkaç gün sonra yapılabilir. Adet görmüyorsanız her ay aynı günü seçin. Kendi kendine muayene mamografinin yerini tutmaz; şüpheli bir bulguda doktora başvurun.',
       },
       {
         subtitle: 'Tarama Yöntemleri',
-        text: 'Mamografi: 40 yaşından itibaren yılda bir\nUltrason: Yoğun meme dokusunda tercih edilir\nMRG: Yüksek riskli bireylerde önerilir\n\nDüzenli tarama erken tanı için kritik önem taşır.',
+        text: 'Mamografi: Ulusal tarama programında 40-69 yaş arası kadınlara 2 yılda bir\nUltrason: Yoğun meme dokusunda ek olarak istenebilir\nMRG: Yüksek riskli kişilerde doktor önerisiyle\n\nAile öykünüz varsa taramaya ne zaman başlayacağınızı doktorunuza sorun.',
       },
     ],
   },
@@ -55,7 +55,11 @@ export const educationArticles = [
       },
       {
         subtitle: 'Baş Etme Yöntemleri',
-        text: 'Bol su için, hafif yürüyüşler yapın, sağlıklı beslenin. Destek gruplarına katılın. Yakınlarınızdan yardım isteyin. Psikolog desteği almayı düşünün.',
+        text: 'Doktorunuz kısıtlamadıysa bol su için, hafif yürüyüşler yapın. Destek gruplarına katılın, yakınlarınızdan yardım isteyin. Psikolog desteği almayı düşünün.',
+      },
+      {
+        subtitle: 'Ne Zaman Beklememeli?',
+        text: 'Kemoterapi sırasında 38°C ve üzeri ateş ciddi bir enfeksiyonun işareti olabilir. Beklemeden tedavi ekibinizi arayın ya da acile başvurun.',
       },
     ],
   },
@@ -93,16 +97,44 @@ export const educationArticles = [
     content: [
       {
         subtitle: 'Bağışıklık Sisteminizi Güçlendirin',
-        text: 'Yeterli uyku (7-9 saat), dengeli beslenme ve düzenli egzersiz bağışıklık sistemini destekler. D vitamini, çinko ve C vitamini özellikle önemlidir.',
+        text: 'Yeterli uyku (7-9 saat), dengeli beslenme ve düzenli egzersiz bağışıklık sistemini destekler. Vitamin takviyesine başlamadan önce doktorunuza danışın.',
       },
       {
         subtitle: 'Aşılamalar',
-        text: 'Güncel aşılarınızı takip edin. HPV aşısı rahim ağzı kanseri riskini önemli ölçüde azaltır. Her yıl grip aşısı yaptırın.',
+        text: 'Güncel aşılarınızı takip edin. HPV aşısı rahim ağzı kanseri riskini önemli ölçüde azaltır. Grip aşısının sizin için uygun olup olmadığını aile hekiminize sorun.',
+      },
+    ],
+  },
+  {
+    id: '5',
+    category: 'Tarama',
+    categoryColor: '#B45309',
+    icon: '🗓️',
+    title: 'Ücretsiz Kanser Taramaları',
+    summary: 'Ulusal tarama programında hangi yaşta, hangi test, ne sıklıkla yapılıyor?',
+    readTime: '2 dk',
+    content: [
+      {
+        subtitle: 'Meme Kanseri',
+        text: '40-69 yaş arası kadınlara 2 yılda bir mamografi.',
+      },
+      {
+        subtitle: 'Rahim Ağzı Kanseri',
+        text: '30-65 yaş arası kadınlara 5 yılda bir HPV-DNA testi.',
+      },
+      {
+        subtitle: 'Kalın Bağırsak Kanseri',
+        text: '50-70 yaş arası kadın ve erkeklere 2 yılda bir gaitada gizli kan testi.',
+      },
+      {
+        subtitle: 'Nereye Başvurulur?',
+        text: 'Aile Sağlığı Merkezi, KETEM (Kanser Erken Teşhis, Tarama ve Eğitim Merkezi) ve Sağlıklı Hayat Merkezlerinde ücretsizdir. Şikâyetiniz varsa tarama sıranızı beklemeyin, doktora gidin.',
       },
     ],
   },
 ];
 
+// Örnek soru ve yanıtlar. Buradaki uzman adları kurgudur.
 export const expertQuestions = [
   {
     id: 'q1',
@@ -110,7 +142,7 @@ export const expertQuestions = [
     category: 'Tarama & Teşhis',
     status: 'answered',
     date: '2024-01-15',
-    answer: '40 yaşından itibaren yılda bir mamografi yaptırmanız önerilir. Aile geçmişinizde meme kanseri varsa bu yaş 30\'a kadar inebilir. Doktorunuzla bireysel risk değerlendirmesi yapmanızı tavsiye ederim.',
+    answer: 'Ulusal tarama programında 40-69 yaş arası kadınlara 2 yılda bir mamografi yapılıyor. Ailenizde meme kanseri varsa taramaya daha erken başlamak gerekebilir; bunu doktorunuzla değerlendirin.',
     expertName: 'Dr. Ayşe Kaya',
     expertTitle: 'Onkoloji Uzmanı',
   },
@@ -150,4 +182,13 @@ export const timerHistory = [
   { id: 't1', label: 'İlaç Hatırlatıcısı', duration: 480, date: '2024-01-22', completed: true },
   { id: 't2', label: 'Egzersiz Zamanı', duration: 1800, date: '2024-01-21', completed: true },
   { id: 't3', label: 'Muayene Randevu', duration: 600, date: '2024-01-20', completed: false },
+];
+
+export const sampleUploads = [
+  { id: 'u1', name: 'Kan_Tahlili_Ocak.pdf', type: 'pdf', size: '1.2 MB', date: '2024-01-20', status: 'uploaded' },
+  { id: 'u2', name: 'Mamografi_Sonucu.jpg', type: 'image', size: '3.4 MB', date: '2024-01-15', status: 'uploaded' },
+];
+
+export const symptomOptions = [
+  'Kramp', 'Baş ağrısı', 'Yorgunluk', 'Şişkinlik', 'Göğüs hassasiyeti', 'Bel ağrısı', 'Akne', 'Ruh hali değişimi',
 ];

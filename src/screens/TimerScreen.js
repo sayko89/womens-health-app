@@ -1,110 +1,89 @@
 // src/screens/TimerScreen.js
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
-  ScrollView, TextInput, Modal, Alert,
+  View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput,
 } from 'react-native';
-import { timerHistory } from '../data/mockData';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
+import useCountdown from '../hooks/useCountdown';
+import { useAppState } from '../state/AppState';
 import { colors, spacing, radius, shadows, typography } from '../theme';
-import { Button, SectionHeader } from '../components';
+import { formatDate, todayISO } from '../utils/date';
+import { formatTime } from '../utils/format';
+import { notify } from '../utils/dialog';
+import { cancelTimerEnd, scheduleTimerEnd } from '../utils/notifications';
+import { Button, SectionHeader, Sheet } from '../components';
 
 const PRESET_TIMERS = [
-  { label: 'İlaç (8 dk)', seconds: 480, icon: '💊' },
-  { label: 'Egzersiz (30 dk)', seconds: 1800, icon: '🏃‍♀️' },
-  { label: 'Su Molası (2 dk)', seconds: 120, icon: '💧' },
-  { label: 'Meditasyon (10 dk)', seconds: 600, icon: '🧘‍♀️' },
+  { name: 'İlaç', seconds: 480, icon: '💊' },
+  { name: 'Egzersiz', seconds: 1800, icon: '🏃‍♀️' },
+  { name: 'Su Molası', seconds: 120, icon: '💧' },
+  { name: 'Meditasyon', seconds: 600, icon: '🧘‍♀️' },
 ];
-
-function formatTime(seconds) {
-  const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-  const s = (seconds % 60).toString().padStart(2, '0');
-  return `${m}:${s}`;
-}
+const MAX_MINUTES = 24 * 60;
+const RING = 2 * Math.PI * 86;
 
 export default function TimerScreen() {
-  const [timeLeft, setTimeLeft] = useState(0);
-  const [totalTime, setTotalTime] = useState(0);
-  const [running, setRunning] = useState(false);
-  const [history, setHistory] = useState(timerHistory);
+  const { state, update } = useAppState();
+  const history = state.timers;
   const [showModal, setShowModal] = useState(false);
   const [customLabel, setCustomLabel] = useState('');
   const [customMinutes, setCustomMinutes] = useState('');
-  const intervalRef = useRef(null);
+  const [error, setError] = useState('');
+  const pending = useRef(Promise.resolve(null)); // kurulu bildirimin kimliği
 
-  useEffect(() => {
-    if (running && timeLeft > 0) {
-      intervalRef.current = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(intervalRef.current);
-            setRunning(false);
-            handleTimerComplete();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else {
-      clearInterval(intervalRef.current);
-    }
-    return () => clearInterval(intervalRef.current);
-  }, [running, timeLeft]);
+  const addHistory = (label, duration, completed) =>
+    update('timers', (list) => [
+      { id: `t${Date.now()}`, label, duration, date: todayISO(), completed },
+      ...list,
+    ].slice(0, 50));
 
-  const handleTimerComplete = () => {
-    Alert.alert('⏰ Süre Doldu!', 'Zamanlayıcınız tamamlandı.', [{ text: 'Tamam' }]);
+  const { timer, running, start, pause, resume, reset, stop } = useCountdown(({ label, total }) => {
+    pending.current = Promise.resolve(null);
+    addHistory(label, total, true);
+    notify('⏰ Süre Doldu!', label);
+  });
+  const timeLeft = timer?.left ?? 0;
+
+  // Önceki bildirim hâlâ kuruluyor olabilir; önce onu bekleyip iptal eder.
+  const setReminder = (label, seconds) => {
+    pending.current = pending.current.then(async (id) => {
+      await cancelTimerEnd(id);
+      return label && state.settings.reminders ? scheduleTimerEnd(label, seconds) : null;
+    });
   };
 
-  const startPreset = (preset) => {
-    clearInterval(intervalRef.current);
-    setTotalTime(preset.seconds);
-    setTimeLeft(preset.seconds);
-    setRunning(false);
-    setTimeout(() => setRunning(true), 100);
+  const begin = (label, seconds) => {
+    start(label, seconds);
+    setReminder(label, seconds);
+  };
+  const toggle = () => {
+    if (running) { pause(); setReminder(null); } else { resume(); setReminder(timer.label, timer.left); }
+  };
+  const handleReset = () => { reset(); setReminder(null); };
+  const handleStop = () => {
+    if (timer.left < timer.total) addHistory(timer.label, timer.total - timer.left, false);
+    stop();
+    setReminder(null);
   };
 
+  const closeModal = () => { setShowModal(false); setError(''); };
   const handleCustomStart = () => {
-    const mins = parseInt(customMinutes, 10);
-    if (!customLabel.trim()) { Alert.alert('Hata', 'Hatırlatıcı adı girin.'); return; }
-    if (isNaN(mins) || mins <= 0) { Alert.alert('Hata', 'Geçerli bir süre girin.'); return; }
-    const seconds = mins * 60;
-    setTotalTime(seconds);
-    setTimeLeft(seconds);
-    setRunning(false);
-    setTimeout(() => setRunning(true), 100);
-    setShowModal(false);
-    setCustomLabel(''); setCustomMinutes('');
-  };
-
-  const reset = () => {
-    clearInterval(intervalRef.current);
-    setRunning(false);
-    setTimeLeft(totalTime);
-  };
-
-  const stop = () => {
-    if (totalTime > 0 && timeLeft < totalTime) {
-      const spent = totalTime - timeLeft;
-      setHistory(prev => [{
-        id: `t${Date.now()}`,
-        label: 'Manuel Zamanlayıcı',
-        duration: spent,
-        date: new Date().toISOString().split('T')[0],
-        completed: false,
-      }, ...prev]);
+    const mins = Number(customMinutes);
+    if (!customLabel.trim()) { setError('Hatırlatıcı adı girin.'); return; }
+    if (!Number.isInteger(mins) || mins < 1 || mins > MAX_MINUTES) {
+      setError(`Süre 1 ile ${MAX_MINUTES} dakika arasında tam sayı olmalı.`);
+      return;
     }
-    clearInterval(intervalRef.current);
-    setRunning(false);
-    setTimeLeft(0);
-    setTotalTime(0);
+    begin(customLabel.trim(), mins * 60);
+    setCustomLabel('');
+    setCustomMinutes('');
+    closeModal();
   };
-
-  const progress = totalTime > 0 ? (timeLeft / totalTime) : 0;
-  const circumference = 2 * Math.PI * 90;
-  const strokeDash = progress * circumference;
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>⏱️ Hatırlatıcı</Text>
@@ -113,35 +92,43 @@ export default function TimerScreen() {
 
         {/* Timer Ring */}
         <View style={styles.timerContainer}>
-          {/* SVG-like ring using View borders */}
           <View style={styles.ringOuter}>
-            <View style={[styles.ringProgress, {
-              borderColor: timeLeft === 0 ? colors.border : colors.primary,
-            }]}>
-              <Text style={styles.timeText}>{formatTime(timeLeft)}</Text>
-              <Text style={styles.timeLabel}>
-                {running ? '▶ Çalışıyor' : timeLeft === 0 ? 'Hazır' : '⏸ Duraklatıldı'}
-              </Text>
-            </View>
+            <Svg width={200} height={200} style={StyleSheet.absoluteFill}>
+              <Circle cx={100} cy={100} r={86} stroke={colors.border} strokeWidth={10} fill="none" />
+              {timer && (
+                <Circle
+                  cx={100} cy={100} r={86}
+                  stroke={colors.primary} strokeWidth={10} fill="none" strokeLinecap="round"
+                  strokeDasharray={[RING, RING]}
+                  strokeDashoffset={RING * (1 - timer.left / timer.total)}
+                  transform="rotate(-90 100 100)"
+                />
+              )}
+            </Svg>
+            <Text style={styles.timeText}>{formatTime(timeLeft)}</Text>
+            <Text style={styles.timeLabel} numberOfLines={1}>
+              {!timer ? 'Hazır' : running ? timer.label : `⏸ ${timer.label}`}
+            </Text>
           </View>
 
           {/* Controls */}
           <View style={styles.controls}>
-            {!running && timeLeft === 0 ? (
+            {!timer ? (
               <Button title="Özel Zamanlayıcı +" onPress={() => setShowModal(true)} />
             ) : (
               <View style={styles.controlRow}>
-                <TouchableOpacity style={styles.controlBtn} onPress={reset}>
+                <TouchableOpacity style={styles.controlBtn} onPress={handleReset}>
                   <Text style={styles.controlBtnText}>↺</Text>
                   <Text style={styles.controlBtnLabel}>Sıfırla</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.mainControlBtn, running && styles.pauseBtn]}
-                  onPress={() => setRunning(!running)}
+                  onPress={toggle}
+                  accessibilityLabel={running ? 'Duraklat' : 'Devam et'}
                 >
                   <Text style={styles.mainControlText}>{running ? '⏸' : '▶'}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.controlBtn} onPress={stop}>
+                <TouchableOpacity style={styles.controlBtn} onPress={handleStop}>
                   <Text style={styles.controlBtnText}>⏹</Text>
                   <Text style={styles.controlBtnLabel}>Durdur</Text>
                 </TouchableOpacity>
@@ -155,13 +142,13 @@ export default function TimerScreen() {
         <View style={styles.presets}>
           {PRESET_TIMERS.map(preset => (
             <TouchableOpacity
-              key={preset.label}
+              key={preset.name}
               style={styles.presetCard}
-              onPress={() => startPreset(preset)}
+              onPress={() => begin(preset.name, preset.seconds)}
               activeOpacity={0.8}
             >
               <Text style={styles.presetIcon}>{preset.icon}</Text>
-              <Text style={styles.presetLabel}>{preset.label}</Text>
+              <Text style={styles.presetLabel}>{preset.name} ({preset.seconds / 60} dk)</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -169,12 +156,13 @@ export default function TimerScreen() {
         {/* History */}
         <SectionHeader title={`Geçmiş (${history.length})`} />
         <View style={styles.historyList}>
+          {history.length === 0 && <Text style={styles.headerSub}>Tamamlanan zamanlayıcılar burada görünür.</Text>}
           {history.slice(0, 5).map(item => (
             <View key={item.id} style={styles.historyItem}>
               <View style={[styles.historyDot, { backgroundColor: item.completed ? colors.success : colors.warning }]} />
               <View style={styles.historyInfo}>
                 <Text style={styles.historyLabel}>{item.label}</Text>
-                <Text style={styles.historyMeta}>{formatTime(item.duration)} · {item.date}</Text>
+                <Text style={styles.historyMeta}>{formatTime(item.duration)} · {formatDate(item.date)}</Text>
               </View>
               <Text style={styles.historyStatus}>{item.completed ? '✅' : '⚠️'}</Text>
             </View>
@@ -183,11 +171,10 @@ export default function TimerScreen() {
       </ScrollView>
 
       {/* Custom Timer Modal */}
-      <Modal visible={showModal} animationType="slide" presentationStyle="formSheet">
-        <SafeAreaView style={styles.modalSafe}>
+      <Sheet visible={showModal} onClose={closeModal}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Özel Zamanlayıcı</Text>
-            <TouchableOpacity onPress={() => setShowModal(false)}>
+            <TouchableOpacity onPress={closeModal} accessibilityLabel="Kapat">
               <Text style={styles.modalClose}>✕</Text>
             </TouchableOpacity>
           </View>
@@ -209,10 +196,10 @@ export default function TimerScreen() {
               value={customMinutes}
               onChangeText={setCustomMinutes}
             />
+            {!!error && <Text style={styles.error}>{error}</Text>}
             <Button title="Başlat" onPress={handleCustomStart} style={{ marginTop: spacing.lg }} />
           </View>
-        </SafeAreaView>
-      </Modal>
+      </Sheet>
     </SafeAreaView>
   );
 }
@@ -226,13 +213,8 @@ const styles = StyleSheet.create({
 
   timerContainer: { alignItems: 'center', marginBottom: spacing.xl },
   ringOuter: { width: 200, height: 200, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  ringProgress: {
-    width: 180, height: 180, borderRadius: 90,
-    borderWidth: 8, alignItems: 'center', justifyContent: 'center',
-    ...shadows.strong,
-  },
-  timeText: { fontSize: 44, fontWeight: '800', color: colors.text, fontVariantNumeric: 'tabular-nums' },
-  timeLabel: { ...typography.caption, color: colors.textSecondary, marginTop: 4, textTransform: 'none' },
+  timeText: { fontSize: 44, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },
+  timeLabel: { ...typography.caption, color: colors.textSecondary, marginTop: 4, maxWidth: 130 },
 
   controls: { width: '100%', alignItems: 'center' },
   controlRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
@@ -269,7 +251,7 @@ const styles = StyleSheet.create({
   historyMeta: { ...typography.bodySmall, color: colors.textSecondary },
   historyStatus: { fontSize: 18 },
 
-  modalSafe: { flex: 1, backgroundColor: colors.background },
+  error: { ...typography.bodySmall, color: colors.error, marginTop: spacing.sm },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   modalTitle: { ...typography.h3, color: colors.text },
   modalClose: { fontSize: 20, color: colors.textSecondary },

@@ -2,30 +2,40 @@
   "expo": {
     "name": "Women's Health",
     "slug": "womens-health-app",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFF0F5"
+    "ios": {
+      "bundleIdentifier": "com.safiye.womenshealthapp"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFF0F5"
       },
-      "package": "com.yourname.womenshealthapp"
+      "package": "com.safiye.womenshealthapp"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
     },
     "plugins": [
       [
+        "expo-splash-screen",
+        { "image": "./assets/splash.png", "imageWidth": 200, "backgroundColor": "#FFF0F5" }
+      ],
+      [
         "expo-image-picker",
-        { "photosPermission": "Sağlık belgelerinizi yüklemek için fotoğraf galerisine erişim gerekiyor." }
+        {
+          "photosPermission": "Sağlık belgelerinizi eklemek için fotoğraf galerisine erişim gerekiyor.",
+          "cameraPermission": "Sağlık belgelerinizin fotoğrafını çekmek için kameraya erişim gerekiyor.",
+          "microphonePermission": false
+        }
       ],
       [
         "expo-notifications",
-        { "icon": "./assets/icon.png", "color": "#E91E8C" }
+        { "icon": "./assets/notification-icon.png", "color": "#E91E8C" }
       ]
     ]
   }

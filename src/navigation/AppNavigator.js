@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import HomeScreen from '../screens/HomeScreen';
 import EducationScreen from '../screens/EducationScreen';
@@ -12,6 +13,7 @@ import ExpertQAScreen from '../screens/ExpertQAScreen';
 import UploadScreen from '../screens/UploadScreen';
 import TimerScreen from '../screens/TimerScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import CycleScreen from '../screens/CycleScreen';
 import { colors } from '../theme';
 
 const Tab = createBottomTabNavigator();
@@ -26,6 +28,7 @@ function TabIcon({ icon, focused }) {
 }
 
 function MainTabs() {
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -34,9 +37,9 @@ function MainTabs() {
           backgroundColor: '#FFFFFF',
           borderTopWidth: 1,
           borderTopColor: colors.border,
-          paddingBottom: 8,
+          paddingBottom: 8 + insets.bottom,
           paddingTop: 6,
-          height: 62,
+          height: 68 + insets.bottom,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textLight,
@@ -91,7 +94,17 @@ export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Main" component={MainTabs} />
+        <Stack.Screen name="Main" component={MainTabs} options={{ title: 'Ana Sayfa' }} />
+        <Stack.Screen
+          name="Cycle"
+          component={CycleScreen}
+          options={{
+            headerShown: true,
+            title: 'Döngü Takibi',
+            headerTintColor: colors.primary,
+            headerStyle: { backgroundColor: colors.background },
+          }}
+        />
         <Stack.Screen
           name="Profile"
           component={ProfileScreen}

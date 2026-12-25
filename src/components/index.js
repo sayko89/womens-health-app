@@ -3,8 +3,9 @@
 import React from 'react';
 import {
   View, Text, TouchableOpacity, ActivityIndicator,
-  StyleSheet, Animated,
+  StyleSheet, Modal,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 
 // ─── Card ────────────────────────────────────────────────────────────────────
@@ -26,7 +27,7 @@ export function StatusBadge({ status }) {
   const config = {
     answered: { label: 'Yanıtlandı', bg: '#ECFDF5', color: colors.success },
     pending:  { label: 'Bekliyor',   bg: '#FFF7ED', color: colors.warning },
-    uploaded: { label: 'Yüklendi',   bg: '#EFF6FF', color: colors.info },
+    uploaded: { label: 'Eklendi',    bg: '#EFF6FF', color: colors.info },
     error:    { label: 'Hata',       bg: '#FEF2F2', color: colors.error },
   }[status] || { label: status, bg: '#F8F8F8', color: colors.textSecondary };
 
@@ -119,11 +120,35 @@ export function CategoryChip({ label, selected, onPress }) {
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
     >
       <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
         {label}
       </Text>
     </TouchableOpacity>
+  );
+}
+
+// ─── Sheet ───────────────────────────────────────────────────────────────────
+// onRequestClose olmadan Android'de geri tuşu pencereyi kapatmaz.
+export function Sheet({ visible, onClose, children }) {
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.sheet}>{children}</SafeAreaView>
+      </SafeAreaProvider>
+    </Modal>
+  );
+}
+
+// ─── Notice ──────────────────────────────────────────────────────────────────
+export function Notice({ icon = 'ℹ️', children, style }) {
+  return (
+    <View style={[styles.notice, style]}>
+      <Text style={styles.noticeIcon}>{icon}</Text>
+      <Text style={styles.noticeText}>{children}</Text>
+    </View>
   );
 }
 
@@ -133,6 +158,14 @@ export function Divider({ style }) {
 }
 
 const styles = StyleSheet.create({
+  sheet: { flex: 1, backgroundColor: colors.background },
+  notice: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+    backgroundColor: '#EFF6FF', borderRadius: radius.md, padding: spacing.sm,
+    borderWidth: 1, borderColor: '#BFDBFE',
+  },
+  noticeIcon: { fontSize: 18 },
+  noticeText: { ...typography.bodySmall, color: '#1E40AF', flex: 1 },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
