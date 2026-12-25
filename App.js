@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AppNavigator from './src/navigation/AppNavigator';
 import { LoadingSpinner } from './src/components';
+import WebFrame from './src/components/WebFrame';
 import { AppStateProvider, useAppState } from './src/state/AppState';
 
 // Kayıtlı veri okunmadan ekranlar açılırsa örnek veri bir an görünüp kaybolur.
@@ -18,7 +19,9 @@ export default function App() {
     <SafeAreaProvider>
       <AppStateProvider>
         <StatusBar style="dark" />
-        <Root />
+        <WebFrame>
+          <Root />
+        </WebFrame>
       </AppStateProvider>
     </SafeAreaProvider>
   );

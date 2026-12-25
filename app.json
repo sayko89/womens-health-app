@@ -23,7 +23,11 @@
     "plugins": [
       [
         "expo-splash-screen",
-        { "image": "./assets/splash.png", "imageWidth": 200, "backgroundColor": "#FFF0F5" }
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 200,
+          "backgroundColor": "#FFF0F5"
+        }
       ],
       [
         "expo-image-picker",
@@ -35,8 +39,14 @@
       ],
       [
         "expo-notifications",
-        { "icon": "./assets/notification-icon.png", "color": "#E91E8C" }
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#E91E8C"
+        }
       ]
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/womens-health-app"
+    }
   }
 }

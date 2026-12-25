@@ -53,7 +53,7 @@ function MainTabs() {
         name="Home"
         component={HomeScreen}
         options={{
-          tabBarLabel: t('Ana Sayfa'),
+          title: t('Ana Sayfa'),
           tabBarIcon: ({ focused }) => <TabIcon icon="🏠" focused={focused} />,
         }}
       />
@@ -61,7 +61,7 @@ function MainTabs() {
         name="Education"
         component={EducationScreen}
         options={{
-          tabBarLabel: t('Eğitim'),
+          title: t('Eğitim'),
           tabBarIcon: ({ focused }) => <TabIcon icon="📚" focused={focused} />,
         }}
       />
@@ -69,7 +69,7 @@ function MainTabs() {
         name="ExpertQA"
         component={ExpertQAScreen}
         options={{
-          tabBarLabel: t('Uzman Sor'),
+          title: t('Uzman Sor'),
           tabBarIcon: ({ focused }) => <TabIcon icon="💬" focused={focused} />,
         }}
       />
@@ -77,7 +77,7 @@ function MainTabs() {
         name="Upload"
         component={UploadScreen}
         options={{
-          tabBarLabel: t('Test Yükle'),
+          title: t('Test Yükle'),
           tabBarIcon: ({ focused }) => <TabIcon icon="🧪" focused={focused} />,
         }}
       />
@@ -85,7 +85,7 @@ function MainTabs() {
         name="Timer"
         component={TimerScreen}
         options={{
-          tabBarLabel: t('Hatırlatıcı'),
+          title: t('Hatırlatıcı'),
           tabBarIcon: ({ focused }) => <TabIcon icon="⏱️" focused={focused} />,
         }}
       />
@@ -96,7 +96,7 @@ function MainTabs() {
 export default function AppNavigator() {
   const { t } = useI18n();
   return (
-    <NavigationContainer>
+    <NavigationContainer documentTitle={{ formatter: (options) => `${options?.title ?? t('Ana Sayfa')} · Women's Health App` }}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Main" component={MainTabs} options={{ title: t('Ana Sayfa') }} />
         <Stack.Screen

@@ -13,6 +13,8 @@ A women's health mobile app in Turkish and English. No sign-up, and your records
 [![Tests](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml/badge.svg)](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
 
+**[Try it in your browser](https://sayko89.github.io/womens-health-app/)**
+
 [Screens](#screens) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Limitations](#limitations) · [Project structure](#project-structure) · [Türkçe](README.tr.md)
 
 </div>
@@ -41,6 +43,8 @@ Period tracking, screening dates and lab results usually live in different place
 ![Four screens: the free cancer screening article, Ask an Expert, Add a Test, and a running timer](docs/screens-2.jpg)
 
 ## Getting started
+
+The [web version](https://sayko89.github.io/womens-health-app/) needs no installation. Timer notifications work only in the phone app, and records stay in that browser. To run the project yourself:
 
 You need Node.js 22 and [Expo Go](https://expo.dev/go) on your phone. An Android emulator or a browser also works.
 
