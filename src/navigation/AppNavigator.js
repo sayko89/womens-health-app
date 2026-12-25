@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import HomeScreen from '../screens/HomeScreen';
 import EducationScreen from '../screens/EducationScreen';
-import ExpertQAScreen from '../screens/ExpertQAScreen';
+import ExerciseScreen from '../screens/ExerciseScreen';
 import UploadScreen from '../screens/UploadScreen';
 import TimerScreen from '../screens/TimerScreen';
 import ProfileScreen from '../screens/ProfileScreen';
@@ -66,11 +66,11 @@ function MainTabs() {
         }}
       />
       <Tab.Screen
-        name="ExpertQA"
-        component={ExpertQAScreen}
+        name="Exercise"
+        component={ExerciseScreen}
         options={{
-          title: t('Uzman Sor'),
-          tabBarIcon: ({ focused }) => <TabIcon icon="💬" focused={focused} />,
+          title: t('Egzersiz'),
+          tabBarIcon: ({ focused }) => <TabIcon icon="🏃‍♀️" focused={focused} />,
         }}
       />
       <Tab.Screen

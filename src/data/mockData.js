@@ -134,50 +134,6 @@ export const educationArticles = [
   },
 ];
 
-// Örnek soru ve yanıtlar. Buradaki uzman adları kurgudur.
-export const expertQuestions = [
-  {
-    id: 'q1',
-    question: 'Mamografi yaptırmak için doğru yaş nedir?',
-    category: 'Tarama & Teşhis',
-    status: 'answered',
-    date: '2024-01-15',
-    answer: 'Ulusal tarama programında 40-69 yaş arası kadınlara 2 yılda bir mamografi yapılıyor. Ailenizde meme kanseri varsa taramaya daha erken başlamak gerekebilir; bunu doktorunuzla değerlendirin.',
-    expertName: 'Dr. Ayşe Kaya',
-    expertTitle: 'Onkoloji Uzmanı',
-  },
-  {
-    id: 'q2',
-    question: 'Kemoterapi sırasında çalışmaya devam edebilir miyim?',
-    category: 'Tedavi Süreci',
-    status: 'answered',
-    date: '2024-01-18',
-    answer: 'Bu tamamen kişiye ve tedavinin yoğunluğuna bağlıdır. Bazı hastalar tedavi süresince çalışabilirken, bazıları tam istirahat ihtiyacı duyar. İşvereninizle açık bir iletişim kurmanızı ve doktorunuzun önerilerine göre hareket etmenizi tavsiye ederim.',
-    expertName: 'Dr. Fatma Demir',
-    expertTitle: 'Medikal Onkoloji Uzmanı',
-  },
-  {
-    id: 'q3',
-    question: 'Meme kanseri genetik midir?',
-    category: 'Genetik & Risk',
-    status: 'pending',
-    date: '2024-01-22',
-    answer: null,
-    expertName: null,
-    expertTitle: null,
-  },
-];
-
-export const categories = [
-  'Tarama & Teşhis',
-  'Tedavi Süreci',
-  'Genetik & Risk',
-  'Beslenme & Yaşam',
-  'Psikolojik Destek',
-  'İlaç & Yan Etki',
-  'Diğer',
-];
-
 export const timerHistory = [
   { id: 't1', label: 'İlaç Hatırlatıcısı', duration: 480, date: '2024-01-22', completed: true },
   { id: 't2', label: 'Egzersiz Zamanı', duration: 1800, date: '2024-01-21', completed: true },

@@ -5,7 +5,6 @@ import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle } from 'react-native-svg';
 import useCountdown from '../hooks/useCountdown';
 import { useAppState } from '../state/AppState';
 import { useI18n } from '../i18n';
@@ -15,6 +14,7 @@ import { formatTime } from '../utils/format';
 import { notify } from '../utils/dialog';
 import { cancelTimerEnd, scheduleTimerEnd } from '../utils/notifications';
 import { Button, SectionHeader, Sheet } from '../components';
+import Ring from '../components/Ring';
 
 const PRESET_TIMERS = [
   { name: 'İlaç', seconds: 480, icon: '💊' },
@@ -23,7 +23,6 @@ const PRESET_TIMERS = [
   { name: 'Meditasyon', seconds: 600, icon: '🧘‍♀️' },
 ];
 const MAX_MINUTES = 24 * 60;
-const RING = 2 * Math.PI * 86;
 
 export default function TimerScreen() {
   const { t, date } = useI18n();
@@ -94,24 +93,12 @@ export default function TimerScreen() {
 
         {/* Timer Ring */}
         <View style={styles.timerContainer}>
-          <View style={styles.ringOuter}>
-            <Svg width={200} height={200} style={StyleSheet.absoluteFill}>
-              <Circle cx={100} cy={100} r={86} stroke={colors.border} strokeWidth={10} fill="none" />
-              {timer && (
-                <Circle
-                  cx={100} cy={100} r={86}
-                  stroke={colors.primary} strokeWidth={10} fill="none" strokeLinecap="round"
-                  strokeDasharray={[RING, RING]}
-                  strokeDashoffset={RING * (1 - timer.left / timer.total)}
-                  transform="rotate(-90 100 100)"
-                />
-              )}
-            </Svg>
+          <Ring progress={timer ? timer.left / timer.total : 0}>
             <Text style={styles.timeText}>{formatTime(timeLeft)}</Text>
             <Text style={styles.timeLabel} numberOfLines={1}>
               {!timer ? t('Hazır') : `${running ? '' : '⏸ '}${t(timer.label)}`}
             </Text>
-          </View>
+          </Ring>
 
           {/* Controls */}
           <View style={styles.controls}>
@@ -213,8 +200,7 @@ const styles = StyleSheet.create({
   headerTitle: { ...typography.h2, color: colors.text },
   headerSub: { ...typography.bodySmall, color: colors.textSecondary, marginTop: 2 },
 
-  timerContainer: { alignItems: 'center', marginBottom: spacing.xl },
-  ringOuter: { width: 200, height: 200, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+  timerContainer: { alignItems: 'center', gap: spacing.lg, marginBottom: spacing.xl },
   timeText: { fontSize: 44, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },
   timeLabel: { ...typography.caption, color: colors.textSecondary, marginTop: 4, maxWidth: 130 },
 
