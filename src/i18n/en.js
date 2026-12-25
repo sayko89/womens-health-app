@@ -21,6 +21,8 @@ export const en = {
   'Lütfen tekrar deneyin.': 'Please try again.',
   'Tekrar Dene': 'Try Again',
 
+  "Öğrenci projesi, tıbbi tavsiye değildir. Acil durumda 112'yi ara.": 'Student project, not medical advice. In an emergency in Türkiye, call 112.',
+
   // Ana sayfa
   'Merhaba 👋': 'Hello 👋',
   'Sağlığın için buradayız': 'Here for your health',

@@ -13,6 +13,8 @@ Kadın sağlığı için Türkçe ve İngilizce bir mobil uygulama. Üyelik iste
 [![Testler](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml/badge.svg)](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-64748B)](LICENSE)
 
+**[Tarayıcıda dene](https://sayko89.github.io/womens-health-app/)**
+
 [Ekranlar](#ekranlar) · [Kurulum](#kurulum) · [Nasıl çalışır?](#nasıl-çalışır) · [Sınırlar](#sınırlar) · [Depo yapısı](#depo-yapısı) · [English](README.md)
 
 </div>
@@ -41,6 +43,8 @@ Regl takibi, tarama tarihleri ve tahlil sonuçları genelde ayrı yerlerde duruy
 ![Dört ekran: ücretsiz kanser taramaları makalesi, Uzman Sor, Test Yükle, çalışan bir zamanlayıcı](docs/ekranlar-2.jpg)
 
 ## Kurulum
+
+[Web sürümü](https://sayko89.github.io/womens-health-app/) kurulum istemez. Zamanlayıcı bildirimi yalnızca telefon uygulamasında çalışır, kayıtlar da o tarayıcıda kalır. Projeyi kendin çalıştırmak için:
 
 Node.js 22 ve telefonda [Expo Go](https://expo.dev/go) gerekir. Android emülatörü ya da tarayıcı da olur.
 
