@@ -1,62 +1,62 @@
 <div align="center">
 
-<img src="assets/icon.png" width="112" alt="Women's Health App simgesi: beş yapraklı pembe çiçek">
+<img src="assets/icon.png" width="112" alt="Women's Health App icon: a pink flower with five petals">
 
 # Women's Health App
 
-**Döngünü takip et, taramalarını kaçırma, sağlık belgelerini tek listede tut.**
+**Track your cycle, keep up with screenings, and list your health documents in one place.**
 
-Kadın sağlığı için Türkçe bir mobil uygulama. Üyelik istemez, kayıtlar telefonda kalır.
+A women's health mobile app with a Turkish interface. No sign-up, and your records stay on your phone.
 
 [![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-E91E8C)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React%20Native-0.88-9C27B0)](https://reactnative.dev)
-[![Testler](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml/badge.svg)](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml)
-[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-64748B)](LICENSE)
+[![Tests](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml/badge.svg)](https://github.com/sayko89/womens-health-app/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
 
-[Ekranlar](#ekranlar) · [Kurulum](#kurulum) · [Nasıl çalışır?](#nasıl-çalışır) · [Sınırlar](#sınırlar) · [Depo yapısı](#depo-yapısı)
+[Screens](#screens) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Limitations](#limitations) · [Project structure](#project-structure) · [Türkçe](README.tr.md)
 
 </div>
 
-![Dört ekran: ana sayfa, döngü özeti ve takvim, belirtiler ve geçmiş döngüler, eğitim makaleleri](docs/ekranlar-1.jpg)
+![Four screens: home, cycle summary with calendar, symptoms with past cycles, and the article list](docs/ekranlar-1.jpg)
 
-> Bu uygulama tıbbi tavsiye vermez. Bir öğrenci projesidir; "Uzman Sor" bölümündeki yanıtlar örnektir ve yazılan sorular bir doktora gitmez. Acil durumda **112**'yi arayın.
+> This app does not give medical advice. It is a student project: the answers under "Uzman Sor" (Ask an Expert) are samples, and questions you write there are not sent to a doctor. In an emergency in Türkiye, call **112**.
 
-## Neden yaptım?
+## Why I built it
 
-Regl takibi, tarama tarihleri ve tahlil sonuçları genelde ayrı yerlerde duruyor: biri bir uygulamada, biri akılda, biri çekmecede. Bunları sade bir arayüzde bir araya getirmek istedim. Döngü takibi her yaştan yetişkin kadın için, tarama bilgileri ise özellikle 30 yaş ve üstü için.
+Period tracking, screening dates and lab results usually live in different places: one in an app, one in your head, one in a drawer. I wanted to bring them together in a simple interface. Cycle tracking is for adult women of any age; the screening information matters most from age 30.
 
-## Ekranlar
+## Screens
 
-| Ekran | Ne yapar |
+| Screen | What it does |
 |---|---|
-| **Ana sayfa** | Modüllere geçiş, sonraki adete kalan gün, 112 ve 182'yi tek dokunuşla arama |
-| **Döngü takibi** | Takvimde adet günlerini ve 8 belirtiyi işaretler; ortalama döngüyü, tahmini sonraki tarihi ve geçmiş döngüleri gösterir |
-| **Eğitim** | Kategoriye göre 5 makale; okunanlar işaretlenir |
-| **Uzman Sor** | Kategorili soru formu ve bekleyen/yanıtlanan takibi (demo) |
-| **Test Yükle** | Kamera, galeri ya da PDF'ten belge ekler; adını, türünü ve boyutunu listeler |
-| **Hatırlatıcı** | Hazır ya da özel zamanlayıcı; süre dolunca telefon bildirimi |
-| **Profil** | Bildirim ayarları, tüm verileri JSON olarak dışa aktarma ya da silme |
+| **Home** (Ana Sayfa) | Opens each module, shows the days left until the next period, and calls 112 (emergency) or 182 (hospital appointments) with one tap |
+| **Cycle tracking** (Döngü Takibi) | Marks period days and 8 symptoms on a calendar; shows the average cycle, the estimated next date and past cycles |
+| **Education** (Eğitim) | 5 articles filtered by category, with read articles marked |
+| **Ask an Expert** (Uzman Sor) | A question form with categories and pending/answered status (demo) |
+| **Add a Test** (Test Yükle) | Adds a document from the camera, gallery or a PDF and lists its name, type and size |
+| **Reminder** (Hatırlatıcı) | Preset or custom timers, with a phone notification when time is up |
+| **Profile** (Profil) | Notification settings, plus exporting all data as JSON or deleting it |
 
-![Dört ekran: ücretsiz kanser taramaları makalesi, Uzman Sor, Test Yükle, çalışan bir zamanlayıcı](docs/ekranlar-2.jpg)
+![Four screens: the free cancer screening article, Ask an Expert, Add a Test, and a running timer](docs/ekranlar-2.jpg)
 
-## Kurulum
+## Getting started
 
-Node.js 22 ve telefonda [Expo Go](https://expo.dev/go) gerekir. Android emülatörü ya da tarayıcı da olur.
+You need Node.js 22 and [Expo Go](https://expo.dev/go) on your phone. An Android emulator or a browser also works.
 
 ```bash
 git clone https://github.com/sayko89/womens-health-app.git
 cd womens-health-app
 npm install
-npx expo start       # QR kodu Expo Go ile okut; "a" Android, "w" tarayıcı
+npx expo start       # scan the QR code with Expo Go; "a" for Android, "w" for the browser
 ```
 
-Testler:
+Run the tests:
 
 ```bash
-npm test             # 14 test: tarih, döngü hesabı, süre ve dosya biçimleri
+npm test             # 14 tests: dates, cycle calculation, time and file formats
 ```
 
-APK almak için (ücretsiz Expo hesabıyla):
+Build an APK (with a free Expo account):
 
 ```bash
 npm install -g eas-cli
@@ -64,60 +64,57 @@ eas login
 eas build --platform android --profile preview
 ```
 
-## Nasıl çalışır?
+## How it works
 
-**Döngü tahmini.** Art arda işaretlenen günler tek bir adet sayılır; arada unutulmuş bir gün varsa birleştirilir. Son 6 döngünün ortalaması son adetin başlangıcına eklenir. Tek kayıt varsa 28 gün varsayılır ve ekranda bu yazar. 15 günden kısa ya da 90 günden uzun aralıklar eksik kayıt kabul edilip ortalamaya katılmaz. Hesabın tamamı [`src/utils/cycle.js`](src/utils/cycle.js) içinde.
+**Cycle estimate.** Consecutive marked days count as one period, and a single forgotten day in between is bridged. The average of the last 6 cycles is added to the start of the latest period. With only one period recorded, the app assumes 28 days and says so on screen. Gaps shorter than 15 or longer than 90 days are treated as missing records and left out of the average. The whole calculation is in [`src/utils/cycle.js`](src/utils/cycle.js).
 
-**Zamanlayıcı.** Saniye saymak yerine bitiş anını tutar. Telefon kilitlenip uygulama arka planda beklese de süre kaymaz, bildirim zamanında gelir.
+**Timer.** It stores the end time instead of counting seconds, so the remaining time stays correct even if the phone is locked and the app waits in the background.
 
-**Veriler.** Her şey tek bir durumda toplanır ve AsyncStorage ile cihaza yazılır. Sunucu yok, hiçbir kayıt internete gönderilmez.
+**Data.** Everything is kept in one state object and written to the device with AsyncStorage. There is no server, and no record is sent over the internet.
 
-**Tarama bilgileri.** Sağlık Bakanlığı'nın ulusal tarama programına göre yazıldı:
+**Screening information.** Based on the national screening programme of the Turkish Ministry of Health:
 
-| Tarama | Kime | Ne sıklıkla |
+| Screening | Who | How often |
 |---|---|---|
-| Mamografi | 40-69 yaş kadınlar | 2 yılda bir |
-| HPV-DNA testi | 30-65 yaş kadınlar | 5 yılda bir |
-| Gaitada gizli kan | 50-70 yaş kadın ve erkekler | 2 yılda bir |
+| Mammogram | Women aged 40-69 | Every 2 years |
+| HPV-DNA test | Women aged 30-65 | Every 5 years |
+| Fecal occult blood test | Women and men aged 50-70 | Every 2 years |
 
-## Tasarım kararları
+## Design decisions
 
-- Pembe ve mor tonları, geniş boşluklar ve kart düzeni; her ekranda tek bir ana iş var.
-- Silme işlemleri önce onay ister.
-- Boş listeler ne yapılacağını söyler, form hataları alanın altında çıkar.
-- Uygulama yapamadığı şeyi yapıyormuş gibi göstermez: demo olan yerlerde ekranda "Demo" yazar.
+- Pink and purple tones, generous spacing and a card layout, with one main task per screen.
+- Deleting anything asks for confirmation first.
+- Empty lists say what to do next, and form errors appear next to the form.
+- The app does not pretend to do things it can't: demo features are labelled "Demo" on screen.
 
-## Sınırlar
+## Limitations
 
-- Gerçek bir uzman bağlantısı ve hesap sistemi yok. Bunlar için bir sunucu gerekiyor.
-- Belgelerin kendisi saklanmaz, yalnızca adı, türü ve boyutu listelenir.
-- Kayıtlar telefonda duruyor ama ayrıca şifrelenmiyor.
-- Döngü tahmini basit bir ortalamadır; doğum kontrolü ya da gebelik planlaması için kullanılmamalı.
-- Uygulama kapanırsa çalışan zamanlayıcı ekrandan kaybolur, kurulmuş bildirim yine gelir.
+- There is no real expert connection or account system. Both would need a server.
+- Documents themselves are not stored, only their name, type and size.
+- Records stay on the phone but are not separately encrypted.
+- The cycle estimate is a simple average and must not be used for contraception or planning a pregnancy.
+- If the app is closed, a running timer disappears from the screen, but its scheduled notification still arrives.
+- The interface is only in Turkish for now.
 
-## Depo yapısı
+## Project structure
 
 ```
-App.js              Giriş noktası
-src/screens/        Yedi ekran
-src/components/     Kart, düğme, rozet, alt pencere gibi ortak parçalar
-src/navigation/     Sekmeler ve üst ekranlar
-src/state/          Uygulama durumu ve cihaza kayıt
-src/hooks/          Geri sayım
-src/utils/          Tarih, döngü, biçim, bildirim ve uyarı yardımcıları
-src/data/           Makaleler ve örnek veriler
-src/theme/          Renk, yazı ve boşluk değerleri
-__tests__/          Birim testleri
+App.js              Entry point
+src/screens/        The seven screens
+src/components/     Shared parts such as cards, buttons, badges and sheets
+src/navigation/     Tabs and stacked screens
+src/state/          App state and on-device storage
+src/hooks/          Countdown
+src/utils/          Date, cycle, format, notification and dialog helpers
+src/data/           Articles and sample data
+src/theme/          Colours, typography and spacing
+__tests__/          Unit tests
 ```
 
-## Kaynaklar
+## Sources
 
-- Tarama yaşları ve sıklıkları: [HSGM Kanser Dairesi bilgi notu, 19.03.2025](https://www.tekirdag.bel.tr/content/WebSource/file/duyuru/1744030868_kanser_haftasi_blg_notu.pdf)
+- Screening ages and intervals: [information note by the Ministry of Health's Cancer Department, 19 March 2025 (in Turkish)](https://www.tekirdag.bel.tr/content/WebSource/file/duyuru/1744030868_kanser_haftasi_blg_notu.pdf)
 
-## Lisans
+## License
 
 [MIT](LICENSE) · Safiye Özkan
-
----
-
-*English: a Turkish-language women's health app built with Expo. It tracks menstrual cycles and symptoms, explains Türkiye's free cancer screening programme, lists lab documents and runs reminder timers. All records stay on the device. Student project, not medical advice.*
