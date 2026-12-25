@@ -27,8 +27,6 @@ export function Card({ children, style, onPress }) {
 export function StatusBadge({ status }) {
   const { t } = useI18n();
   const config = {
-    answered: { label: 'Yanıtlandı', bg: '#ECFDF5', color: colors.success },
-    pending:  { label: 'Bekliyor',   bg: '#FFF7ED', color: colors.warning },
     uploaded: { label: 'Eklendi',    bg: '#EFF6FF', color: colors.info },
     error:    { label: 'Hata',       bg: '#FEF2F2', color: colors.error },
   }[status] || { label: status, bg: '#F8F8F8', color: colors.textSecondary };

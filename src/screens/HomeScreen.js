@@ -24,13 +24,13 @@ const modules = [
     tab: 'Education',
   },
   {
-    id: 'expert',
-    icon: '💬',
-    title: 'Uzman Sor',
-    subtitle: 'Sorunu yaz, yanıtını takip et',
+    id: 'exercise',
+    icon: '🏃‍♀️',
+    title: 'Egzersiz',
+    subtitle: 'Kısa programlar, haftalık hedef',
     color: '#9C27B0',
     bg: '#F3E5F5',
-    tab: 'ExpertQA',
+    tab: 'Exercise',
   },
   {
     id: 'upload',

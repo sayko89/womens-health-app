@@ -10,7 +10,7 @@ import { LANGUAGES, useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 import { confirm, notify } from '../utils/dialog';
 import { todayISO } from '../utils/date';
-import { CategoryChip, Divider, Notice } from '../components';
+import { CategoryChip, Notice } from '../components';
 import { version } from '../../package.json';
 
 export default function ProfileScreen() {
@@ -38,7 +38,7 @@ export default function ProfileScreen() {
   const handleDelete = () =>
     confirm({
       title: t('⚠️ Tüm Verileri Sil'),
-      message: t('Döngü kayıtları, belgeler, sorular ve zamanlayıcı geçmişi bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.'),
+      message: t('Döngü kayıtları, belgeler, egzersizler ve zamanlayıcı geçmişi bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.'),
       confirmLabel: t('Hepsini Sil'),
       cancelLabel: t('İptal'),
       onConfirm: clearAll,
@@ -60,7 +60,7 @@ export default function ProfileScreen() {
         <View style={styles.statsRow}>
           {[
             { icon: '🧪', value: state.uploads.length, label: 'Belge' },
-            { icon: '💬', value: state.questions.length, label: 'Soru' },
+            { icon: '🏃‍♀️', value: state.workouts.length, label: 'Hareket' },
             { icon: '📚', value: state.readArticles.length, label: 'Makale Okundu' },
           ].map(s => (
             <View key={s.label} style={styles.statBox}>
@@ -84,19 +84,6 @@ export default function ProfileScreen() {
         {/* Settings */}
         <Text style={styles.sectionTitle}>{t('Bildirim Ayarları')}</Text>
         <View style={styles.settingsCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>{t('🔔 Uzman Yanıtları')}</Text>
-              <Text style={styles.settingDesc}>{t('Sunucu bağlandığında kullanılacak')}</Text>
-            </View>
-            <Switch
-              value={settings.answers}
-              onValueChange={setSetting('answers')}
-              trackColor={{ false: colors.border, true: colors.primaryLight }}
-              thumbColor={settings.answers ? colors.primary : '#f4f3f4'}
-            />
-          </View>
-          <Divider />
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('⏰ Zamanlayıcı Bildirimleri')}</Text>

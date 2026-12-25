@@ -3,7 +3,7 @@ import path from 'path';
 import { en } from '../src/i18n/en';
 import { translate } from '../src/i18n/translate';
 import { articlesEn } from '../src/data/articles.en';
-import { categories, educationArticles, expertQuestions, symptomOptions, timerHistory } from '../src/data/mockData';
+import { educationArticles, symptomOptions, timerHistory } from '../src/data/mockData';
 import { formatDate, formatMonth } from '../src/utils/date';
 
 const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((f) => {
@@ -25,8 +25,8 @@ test('listelerdeki ve örnek kayıtlardaki metinlerin İngilizcesi var', () => {
   const home = fs.readFileSync(path.join(__dirname, '../src/screens/HomeScreen.js'), 'utf8');
   const lists = [...home.matchAll(/\b(?:title|subtitle|text): '([^']+)'/g)].map((m) => m[1]);
   const all = [
-    ...lists, ...categories, ...symptomOptions, ...timerHistory.map((x) => x.label),
-    ...expertQuestions.flatMap((q) => [q.question, q.answer, q.expertTitle].filter(Boolean)),
+    ...lists, ...symptomOptions, ...timerHistory.map((x) => x.label),
+    'Tempolu', 'Güçlenme', 'Hafif', 'Egzersiz',
   ];
   expect(all.filter((k) => !(k in en))).toEqual([]);
 });

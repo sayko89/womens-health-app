@@ -21,7 +21,7 @@ Kadın sağlığı için Türkçe ve İngilizce bir mobil uygulama. Üyelik iste
 
 ![Dört ekran: ana sayfa, döngü özeti ve takvim, belirtiler ve geçmiş döngüler, bölüm önerisi](docs/ekranlar-1.jpg)
 
-> Bu uygulama tıbbi tavsiye vermez. Bir öğrenci projesidir; "Uzman Sor" bölümündeki yanıtlar örnektir ve yazılan sorular bir doktora gitmez. Acil durumda **112**'yi arayın.
+> Bu uygulama tıbbi tavsiye vermez. Bir öğrenci projesidir ve bir sağlık uzmanı tarafından incelenmedi. Acil durumda **112**'yi arayın.
 
 ## Neden yaptım?
 
@@ -35,12 +35,12 @@ Regl takibi, tarama tarihleri ve tahlil sonuçları genelde ayrı yerlerde duruy
 | **Döngü takibi** | Takvimde adet günlerini ve 8 belirtiyi işaretler; ortalama döngüyü, tahmini sonraki tarihi ve geçmiş döngüleri gösterir |
 | **Hangi Bölüm?** | Türkçe yazılan şikâyetten hastane bölümü önerir; acil olabilecek durumda bunun yerine 112'yi gösterir |
 | **Eğitim** | Kategoriye göre 5 makale; okunanlar işaretlenir |
-| **Uzman Sor** | Kategorili soru formu ve bekleyen/yanıtlanan takibi (demo) |
+| **Egzersiz** | Adım adım 5 program (tempolu yürüyüş, evde güçlenme, adet günleri için hafif hareket, pelvik taban, masa başı esneme) ve haftalık 150 dakika hareket, 2 gün güçlenme hedefi |
 | **Test Yükle** | Kamera, galeri ya da PDF'ten belge ekler; adını, türünü ve boyutunu listeler |
 | **Hatırlatıcı** | Hazır ya da özel zamanlayıcı; süre dolunca telefon bildirimi |
 | **Profil** | Dil ve bildirim ayarları, tüm verileri JSON olarak dışa aktarma ya da silme |
 
-![Dört ekran: ücretsiz kanser taramaları makalesi, Uzman Sor, Test Yükle, çalışan bir zamanlayıcı](docs/ekranlar-2.jpg)
+![Dört ekran: Egzersiz, ücretsiz kanser taramaları makalesi, Test Yükle, çalışan bir zamanlayıcı](docs/ekranlar-2.jpg)
 
 ## Kurulum
 
@@ -58,7 +58,7 @@ npx expo start       # QR kodu Expo Go ile okut; "a" Android, "w" tarayıcı
 Testler:
 
 ```bash
-npm test             # 51 test: tarih, döngü, çeviriler, bölüm modeli ve acil kuralları
+npm test             # 55 test: egzersiz, tarih, döngü, çeviriler, bölüm modeli ve acil kuralları
 ```
 
 APK almak için (ücretsiz Expo hesabıyla):
@@ -72,6 +72,8 @@ eas build --platform android --profile preview
 ## Nasıl çalışır?
 
 **Döngü tahmini.** Art arda işaretlenen günler tek bir adet sayılır; arada unutulmuş bir gün varsa birleştirilir. Son 6 döngünün ortalaması son adetin başlangıcına eklenir. Tek kayıt varsa 28 gün varsayılır ve ekranda bu yazar. 15 günden kısa ya da 90 günden uzun aralıklar eksik kayıt kabul edilip ortalamaya katılmaz. Hesabın tamamı [`src/utils/cycle.js`](src/utils/cycle.js) içinde.
+
+**Egzersiz.** Hedefler DSÖ'nün yetişkinler için önerisine göredir: 150 dakikaya yalnızca tempolu dakikalar, güçlenmeye yalnızca ayrı günler sayılır. Isınma ve atlanan süre katılmaz. Uygulama kilo ya da kalori takibi yapmaz.
 
 **Zamanlayıcı.** Saniye saymak yerine bitiş anını tutar. Telefon kilitlenip uygulama arka planda beklese de süre kaymaz, bildirim zamanında gelir.
 
@@ -98,7 +100,8 @@ eas build --platform android --profile preview
 
 ## Sınırlar
 
-- Gerçek bir uzman bağlantısı ve hesap sistemi yok. Bunlar için bir sunucu gerekiyor.
+- Hesap sistemi ve cihazlar arası eşitleme yok. Bunlar için bir sunucu gerekiyor.
+- Egzersiz programları geneldir; gebeliğe, iyileşme dönemine ya da hastalığa göre uyarlanmaz.
 - Belgelerin kendisi saklanmaz, yalnızca adı, türü ve boyutu listelenir.
 - Kayıtlar telefonda duruyor ama ayrıca şifrelenmiyor.
 - Döngü tahmini basit bir ortalamadır; doğum kontrolü ya da gebelik planlaması için kullanılmamalı.
@@ -128,6 +131,8 @@ ml/                 Model eğitim betiği ve sonuçları
 
 - Tarama yaşları ve sıklıkları: [HSGM Kanser Dairesi bilgi notu, 19.03.2025](https://www.tekirdag.bel.tr/content/WebSource/file/duyuru/1744030868_kanser_haftasi_blg_notu.pdf)
 
+- Haftalık hareket hedefi: [DSÖ, Physical activity](https://www.who.int/europe/news-room/fact-sheets/detail/physical-activity)
+- Pelvik taban egzersizi: [MedlinePlus, Kegel exercises](https://medlineplus.gov/ency/patientinstructions/000141.htm)
 - Bölüm modelinin verisi: [kayrab/patient-doctor-qa-tr-167732](https://huggingface.co/datasets/kayrab/patient-doctor-qa-tr-167732), [alibayram/doktorsitesi](https://huggingface.co/datasets/alibayram/doktorsitesi) setinin temizlenmiş kopyası (M. Ali Bayram, 2024)
 
 ## Lisans

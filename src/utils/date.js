@@ -41,6 +41,11 @@ export function formatDayMonth(iso, lang) {
 
 export const formatDate = (iso, lang) => `${formatDayMonth(iso, lang)} ${iso.slice(0, 4)}`;
 
+export function startOfWeek(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return addDays(iso, -((new Date(y, m - 1, d).getDay() + 6) % 7)); // pazartesi
+}
+
 // Pazartesi ile başlayan ay ızgarası; ayın dışında kalan hücreler null.
 export function monthGrid(year, monthIndex) {
   const lead = (new Date(year, monthIndex, 1).getDay() + 6) % 7;

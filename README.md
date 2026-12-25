@@ -21,7 +21,7 @@ A women's health mobile app in Turkish and English. No sign-up, and your records
 
 ![Four screens: home, cycle summary with calendar, symptoms with past cycles, and the department suggestion](docs/screens-1.jpg)
 
-> This app does not give medical advice. It is a student project: the answers under "Ask an Expert" are samples, and questions you write there are not sent to a doctor. In an emergency in Türkiye, call **112**.
+> This app does not give medical advice. It is a student project, and no health professional has reviewed it. In an emergency in Türkiye, call **112**.
 
 ## Why I built it
 
@@ -35,12 +35,12 @@ Period tracking, screening dates and lab results usually live in different place
 | **Cycle tracking** | Marks period days and 8 symptoms on a calendar; shows the average cycle, the estimated next date and past cycles |
 | **Which Department?** | Suggests a hospital department from a complaint written in Turkish; shows 112 instead if it could be an emergency |
 | **Learn** | 5 articles filtered by category, with read articles marked |
-| **Ask an Expert** | A question form with categories and pending/answered status (demo) |
+| **Exercise** | 5 guided routines (brisk walk, strength at home, gentle moves for period days, pelvic floor, desk stretch) and a weekly goal of 150 active minutes and 2 strength days |
 | **Add a Test** | Adds a document from the camera, gallery or a PDF and lists its name, type and size |
 | **Reminder** | Preset or custom timers, with a phone notification when time is up |
 | **Profile** | Language and notification settings, plus exporting all data as JSON or deleting it |
 
-![Four screens: the free cancer screening article, Ask an Expert, Add a Test, and a running timer](docs/screens-2.jpg)
+![Four screens: Exercise, the free cancer screening article, Add a Test, and a running timer](docs/screens-2.jpg)
 
 ## Getting started
 
@@ -58,7 +58,7 @@ npx expo start       # scan the QR code with Expo Go; "a" for Android, "w" for t
 Run the tests:
 
 ```bash
-npm test             # 51 tests: dates, cycles, translations, department model and emergency rules
+npm test             # 55 tests: exercise, dates, cycles, translations, department model and emergency rules
 ```
 
 Build an APK (with a free Expo account):
@@ -72,6 +72,8 @@ eas build --platform android --profile preview
 ## How it works
 
 **Cycle estimate.** Consecutive marked days count as one period, and a single forgotten day in between is bridged. The average of the last 6 cycles is added to the start of the latest period. With only one period recorded, the app assumes 28 days and says so on screen. Gaps shorter than 15 or longer than 90 days are treated as missing records and left out of the average. The whole calculation is in [`src/utils/cycle.js`](src/utils/cycle.js).
+
+**Exercise.** Only brisk minutes count towards the 150, and only separate days count towards strength, following the WHO recommendation for adults. Warm-ups and skipped time are left out. The app does not track weight or calories.
 
 **Timer.** It stores the end time instead of counting seconds, so the remaining time stays correct even if the phone is locked and the app waits in the background.
 
@@ -98,7 +100,8 @@ eas build --platform android --profile preview
 
 ## Limitations
 
-- There is no real expert connection or account system. Both would need a server.
+- There is no account system or sync between devices. Both would need a server.
+- The exercise routines are general and are not adapted to pregnancy, recovery or illness.
 - Documents themselves are not stored, only their name, type and size.
 - Records stay on the phone but are not separately encrypted.
 - The cycle estimate is a simple average and must not be used for contraception or planning a pregnancy.
@@ -128,6 +131,8 @@ ml/                 Model training script and results
 
 - Screening ages and intervals: [information note by the Ministry of Health's Cancer Department, 19 March 2025 (in Turkish)](https://www.tekirdag.bel.tr/content/WebSource/file/duyuru/1744030868_kanser_haftasi_blg_notu.pdf)
 
+- Weekly activity goal: [WHO, Physical activity](https://www.who.int/europe/news-room/fact-sheets/detail/physical-activity)
+- Pelvic floor exercise: [MedlinePlus, Kegel exercises](https://medlineplus.gov/ency/patientinstructions/000141.htm)
 - Department model data: [kayrab/patient-doctor-qa-tr-167732](https://huggingface.co/datasets/kayrab/patient-doctor-qa-tr-167732), a cleaned copy of [alibayram/doktorsitesi](https://huggingface.co/datasets/alibayram/doktorsitesi) (M. Ali Bayram, 2024)
 
 ## License
