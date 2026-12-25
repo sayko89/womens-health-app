@@ -17,7 +17,7 @@ Kadın sağlığı için Türkçe ve İngilizce bir mobil uygulama. Üyelik iste
 
 </div>
 
-![Dört ekran: ana sayfa, döngü özeti ve takvim, belirtiler ve geçmiş döngüler, eğitim makaleleri](docs/ekranlar-1.jpg)
+![Dört ekran: ana sayfa, döngü özeti ve takvim, belirtiler ve geçmiş döngüler, bölüm önerisi](docs/ekranlar-1.jpg)
 
 > Bu uygulama tıbbi tavsiye vermez. Bir öğrenci projesidir; "Uzman Sor" bölümündeki yanıtlar örnektir ve yazılan sorular bir doktora gitmez. Acil durumda **112**'yi arayın.
 
@@ -31,6 +31,7 @@ Regl takibi, tarama tarihleri ve tahlil sonuçları genelde ayrı yerlerde duruy
 |---|---|
 | **Ana sayfa** | Modüllere geçiş, sonraki adete kalan gün, 112 ve 182'yi tek dokunuşla arama |
 | **Döngü takibi** | Takvimde adet günlerini ve 8 belirtiyi işaretler; ortalama döngüyü, tahmini sonraki tarihi ve geçmiş döngüleri gösterir |
+| **Hangi Bölüm?** | Türkçe yazılan şikâyetten hastane bölümü önerir; acil olabilecek durumda bunun yerine 112'yi gösterir |
 | **Eğitim** | Kategoriye göre 5 makale; okunanlar işaretlenir |
 | **Uzman Sor** | Kategorili soru formu ve bekleyen/yanıtlanan takibi (demo) |
 | **Test Yükle** | Kamera, galeri ya da PDF'ten belge ekler; adını, türünü ve boyutunu listeler |
@@ -53,7 +54,7 @@ npx expo start       # QR kodu Expo Go ile okut; "a" Android, "w" tarayıcı
 Testler:
 
 ```bash
-npm test             # 20 test: tarih, döngü hesabı, biçimler ve çeviriler
+npm test             # 51 test: tarih, döngü, çeviriler, bölüm modeli ve acil kuralları
 ```
 
 APK almak için (ücretsiz Expo hesabıyla):
@@ -71,6 +72,8 @@ eas build --platform android --profile preview
 **Zamanlayıcı.** Saniye saymak yerine bitiş anını tutar. Telefon kilitlenip uygulama arka planda beklese de süre kaymaz, bildirim zamanında gelir.
 
 **Veriler.** Her şey tek bir durumda toplanır ve AsyncStorage ile cihaza yazılır. Sunucu yok, hiçbir kayıt internete gönderilmez.
+
+**Bölüm önerisi.** Yaklaşık 15 bin Türkçe hasta sorusuyla eğitilmiş küçük bir metin sınıflandırıcısı (TF-IDF ve lojistik regresyon, 347 KB). Telefonda çalışır; yazılanlar kaydedilmez ve gönderilmez. Eğitimde kullanılmayan 3.646 soruda doğru bölüm %70 ilk tahmin, %91 ilk üç tahmin içindeydi. Güveni düşükse bunu söyler ve aile hekimine yönlendirir. Modelden önce sabit kurallar acil durumlara bakar. Veri, sonuçlar ve sınırlar [`ml/README.md`](ml/README.md) içinde.
 
 **Diller.** Uygulama Türkçe açılır; Profil → Dil / Language bölümünden İngilizce seçilir ve seçim hatırlanır. Metinler kodda Türkçe durur, İngilizceleri [`src/i18n/en.js`](src/i18n/en.js) içinde. Çevirisi eksik bir metin kalırsa test hata verir.
 
@@ -95,6 +98,7 @@ eas build --platform android --profile preview
 - Belgelerin kendisi saklanmaz, yalnızca adı, türü ve boyutu listelenir.
 - Kayıtlar telefonda duruyor ama ayrıca şifrelenmiyor.
 - Döngü tahmini basit bir ortalamadır; doğum kontrolü ya da gebelik planlaması için kullanılmamalı.
+- Bölüm önerisi teşhis değildir, yalnızca Türkçe çalışır ve bir sağlık uzmanı tarafından incelenmedi.
 - Tarama bilgileri ve 112/182 hatları iki dilde de Türkiye'ye göredir.
 - Uygulama kapanırsa çalışan zamanlayıcı ekrandan kaybolur, kurulmuş bildirim yine gelir.
 
@@ -102,22 +106,26 @@ eas build --platform android --profile preview
 
 ```
 App.js              Giriş noktası
-src/screens/        Yedi ekran
+src/screens/        Sekiz ekran
 src/components/     Kart, düğme, rozet, alt pencere gibi ortak parçalar
 src/navigation/     Sekmeler ve üst ekranlar
 src/state/          Uygulama durumu ve cihaza kayıt
 src/hooks/          Geri sayım
 src/utils/          Tarih, döngü, biçim, bildirim ve uyarı yardımcıları
+src/triage/         Bölüm modeli ve acil durum kuralları
 src/i18n/           Çeviriler ve dil seçimi
 src/data/           Makaleler (Türkçe ve İngilizce) ve örnek veriler
 src/theme/          Renk, yazı ve boşluk değerleri
 __tests__/          Birim testleri
+ml/                 Model eğitim betiği ve sonuçları
 ```
 
 ## Kaynaklar
 
 - Tarama yaşları ve sıklıkları: [HSGM Kanser Dairesi bilgi notu, 19.03.2025](https://www.tekirdag.bel.tr/content/WebSource/file/duyuru/1744030868_kanser_haftasi_blg_notu.pdf)
 
+- Bölüm modelinin verisi: [kayrab/patient-doctor-qa-tr-167732](https://huggingface.co/datasets/kayrab/patient-doctor-qa-tr-167732), [alibayram/doktorsitesi](https://huggingface.co/datasets/alibayram/doktorsitesi) setinin temizlenmiş kopyası (M. Ali Bayram, 2024)
+
 ## Lisans
 
-[MIT](LICENSE) · Safiye Özkan
+[MIT](LICENSE) · Safiye Özkan. Eğitilmiş model dosyası (`src/triage/model.json`), eğitim verisinin koşulları nedeniyle yalnızca ticari olmayan kullanım içindir.

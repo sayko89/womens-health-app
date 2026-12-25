@@ -1,0 +1,29 @@
+{
+ "capraz_dogrulama": {
+  "soru": 14899,
+  "top1": 0.712,
+  "top3": 0.906,
+  "makro_f1": 0.633,
+  "oneri_gosterilen": 0.755,
+  "gosterilince_top1": 0.799,
+  "gosterilince_listede": 0.897
+ },
+ "test": {
+  "soru": 3646,
+  "top1": 0.704,
+  "top3": 0.905,
+  "makro_f1": 0.635,
+  "oneri_gosterilen": 0.77,
+  "gosterilince_top1": 0.787,
+  "gosterilince_listede": 0.899
+ },
+ "test_kisa_sorular": {
+  "soru": 192,
+  "top1": 0.604,
+  "top3": 0.833,
+  "makro_f1": 0.498,
+  "oneri_gosterilen": 0.635,
+  "gosterilince_top1": 0.77,
+  "gosterilince_listede": 0.893
+ }
+}

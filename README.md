@@ -17,7 +17,7 @@ A women's health mobile app in Turkish and English. No sign-up, and your records
 
 </div>
 
-![Four screens: home, cycle summary with calendar, symptoms with past cycles, and the article list](docs/screens-1.jpg)
+![Four screens: home, cycle summary with calendar, symptoms with past cycles, and the department suggestion](docs/screens-1.jpg)
 
 > This app does not give medical advice. It is a student project: the answers under "Ask an Expert" are samples, and questions you write there are not sent to a doctor. In an emergency in Türkiye, call **112**.
 
@@ -31,6 +31,7 @@ Period tracking, screening dates and lab results usually live in different place
 |---|---|
 | **Home** | Opens each module, shows the days left until the next period, and calls 112 (emergency) or 182 (hospital appointments) with one tap |
 | **Cycle tracking** | Marks period days and 8 symptoms on a calendar; shows the average cycle, the estimated next date and past cycles |
+| **Which Department?** | Suggests a hospital department from a complaint written in Turkish; shows 112 instead if it could be an emergency |
 | **Learn** | 5 articles filtered by category, with read articles marked |
 | **Ask an Expert** | A question form with categories and pending/answered status (demo) |
 | **Add a Test** | Adds a document from the camera, gallery or a PDF and lists its name, type and size |
@@ -53,7 +54,7 @@ npx expo start       # scan the QR code with Expo Go; "a" for Android, "w" for t
 Run the tests:
 
 ```bash
-npm test             # 20 tests: dates, cycle calculation, formats and translations
+npm test             # 51 tests: dates, cycles, translations, department model and emergency rules
 ```
 
 Build an APK (with a free Expo account):
@@ -71,6 +72,8 @@ eas build --platform android --profile preview
 **Timer.** It stores the end time instead of counting seconds, so the remaining time stays correct even if the phone is locked and the app waits in the background.
 
 **Data.** Everything is kept in one state object and written to the device with AsyncStorage. There is no server, and no record is sent over the internet.
+
+**Department suggestion.** A small text classifier (TF-IDF and logistic regression, 347 KB) trained on about 15,000 Turkish patient questions. It runs on the phone, and what you type is neither saved nor sent. On 3,646 held-out questions the right department was the first guess 70% of the time and in the top three 91% of the time. When its confidence is low it says so and points to a family doctor. Fixed rules check for emergencies before the model runs. Data, results and limits are in [`ml/README.md`](ml/README.md) (in Turkish).
 
 **Languages.** The app opens in Turkish; English can be chosen under Profil → Dil / Language and is remembered. Texts are written in Turkish in the code and matched to English in [`src/i18n/en.js`](src/i18n/en.js). A test fails if a text has no translation.
 
@@ -96,28 +99,33 @@ eas build --platform android --profile preview
 - Records stay on the phone but are not separately encrypted.
 - The cycle estimate is a simple average and must not be used for contraception or planning a pregnancy.
 - If the app is closed, a running timer disappears from the screen, but its scheduled notification still arrives.
+- The department suggestion is not a diagnosis, works only in Turkish, and has not been reviewed by a health professional.
 - Screening information and the 112 and 182 phone lines are specific to Türkiye, in both languages.
 
 ## Project structure
 
 ```
 App.js              Entry point
-src/screens/        The seven screens
+src/screens/        The eight screens
 src/components/     Shared parts such as cards, buttons, badges and sheets
 src/navigation/     Tabs and stacked screens
 src/state/          App state and on-device storage
 src/hooks/          Countdown
 src/utils/          Date, cycle, format, notification and dialog helpers
+src/triage/         Department model and emergency rules
 src/i18n/           Translations and language selection
 src/data/           Articles (Turkish and English) and sample data
 src/theme/          Colours, typography and spacing
 __tests__/          Unit tests
+ml/                 Model training script and results
 ```
 
 ## Sources
 
 - Screening ages and intervals: [information note by the Ministry of Health's Cancer Department, 19 March 2025 (in Turkish)](https://www.tekirdag.bel.tr/content/WebSource/file/duyuru/1744030868_kanser_haftasi_blg_notu.pdf)
 
+- Department model data: [kayrab/patient-doctor-qa-tr-167732](https://huggingface.co/datasets/kayrab/patient-doctor-qa-tr-167732), a cleaned copy of [alibayram/doktorsitesi](https://huggingface.co/datasets/alibayram/doktorsitesi) (M. Ali Bayram, 2024)
+
 ## License
 
-[MIT](LICENSE) · Safiye Özkan
+[MIT](LICENSE) · Safiye Özkan. The trained model file (`src/triage/model.json`) is for non-commercial use only, because of the terms of its training data.

@@ -16,7 +16,7 @@ const placeholders = (s) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort();
 test('koddaki her t(...) metninin İngilizcesi var', () => {
   const src = files(path.join(__dirname, '../src')).filter((f) => !f.includes('i18n'));
   const keys = src.flatMap((f) =>
-    [...fs.readFileSync(f, 'utf8').matchAll(/\bt\('((?:\\.|[^'\\])*)'/g)].map((m) => unescape(m[1])));
+    [...fs.readFileSync(f, 'utf8').matchAll(/\bt\((?:'((?:\\.|[^'\\])*)'|"([^"]*)")/g)].map((m) => unescape(m[1] ?? m[2])));
   expect(keys.length).toBeGreaterThan(80);
   expect(keys.filter((k) => !(k in en))).toEqual([]);
 });
