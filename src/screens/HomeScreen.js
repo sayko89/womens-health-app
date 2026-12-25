@@ -3,13 +3,13 @@
 import React from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, Linking,
+  StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppState } from '../state/AppState';
 import { summarizeCycle } from '../utils/cycle';
 import { todayISO } from '../utils/date';
-import { notify } from '../utils/dialog';
+import { call } from '../utils/call';
 import { useI18n } from '../i18n';
 import { colors, spacing, radius, shadows, typography } from '../theme';
 
@@ -63,9 +63,6 @@ const hotlines = [
   { number: '182', title: 'MHRS Randevu', subtitle: 'Hastane ve aile hekimi randevusu', icon: '🏥' },
 ];
 
-const call = (number, t) =>
-  Linking.openURL(`tel:${number}`).catch(() => notify(t('Arama başlatılamadı'), t('Lütfen {number} numarasını elle arayın.', { number })));
-
 function cycleSubtitle({ next, daysLeft }, t) {
   if (!next) return t('İlk adet gününü işaretleyerek başla');
   if (daysLeft > 0) return t('Sonraki adete yaklaşık {n} gün', { n: daysLeft });
@@ -117,18 +114,24 @@ export default function HomeScreen({ navigation }) {
 
         {/* Modules Grid */}
         <Text style={styles.sectionTitle}>{t('Modüller')}</Text>
-        <TouchableOpacity
-          style={[styles.cycleCard, shadows.card]}
-          activeOpacity={0.82}
-          onPress={() => navigation.navigate('Cycle')}
-        >
-          <Text style={styles.cycleIcon}>🌙</Text>
-          <View style={styles.emergencyTextBlock}>
-            <Text style={styles.cycleTitle}>{t('Döngü Takibi')}</Text>
-            <Text style={styles.moduleSubtitle}>{cycleSubtitle(cycle, t)}</Text>
-          </View>
-          <Text style={styles.cycleArrow}>›</Text>
-        </TouchableOpacity>
+        {[
+          { screen: 'Cycle', icon: '🌙', title: t('Döngü Takibi'), subtitle: cycleSubtitle(cycle, t) },
+          { screen: 'Triage', icon: '🩺', title: t('Hangi Bölüm?'), subtitle: t('Şikâyetini yaz, gideceğin bölümü öner') },
+        ].map((c) => (
+          <TouchableOpacity
+            key={c.screen}
+            style={[styles.cycleCard, shadows.card]}
+            activeOpacity={0.82}
+            onPress={() => navigation.navigate(c.screen)}
+          >
+            <Text style={styles.cycleIcon}>{c.icon}</Text>
+            <View style={styles.emergencyTextBlock}>
+              <Text style={styles.cycleTitle}>{c.title}</Text>
+              <Text style={styles.moduleSubtitle}>{c.subtitle}</Text>
+            </View>
+            <Text style={styles.cycleArrow}>›</Text>
+          </TouchableOpacity>
+        ))}
         <View style={styles.grid}>
           {modules.map((m) => (
             <TouchableOpacity

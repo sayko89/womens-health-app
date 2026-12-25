@@ -14,3 +14,7 @@ web-build/
 coverage/
 .DS_Store
 npm-debug.log
+
+# Eğitim verisi (gerçek hasta soruları) depoya girmesin
+*.csv
+__pycache__/

@@ -14,6 +14,7 @@ import UploadScreen from '../screens/UploadScreen';
 import TimerScreen from '../screens/TimerScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import CycleScreen from '../screens/CycleScreen';
+import TriageScreen from '../screens/TriageScreen';
 import { useI18n } from '../i18n';
 import { colors } from '../theme';
 
@@ -104,6 +105,16 @@ export default function AppNavigator() {
           options={{
             headerShown: true,
             title: t('Döngü Takibi'),
+            headerTintColor: colors.primary,
+            headerStyle: { backgroundColor: colors.background },
+          }}
+        />
+        <Stack.Screen
+          name="Triage"
+          component={TriageScreen}
+          options={{
+            headerShown: true,
+            title: t('Hangi Bölüm?'),
             headerTintColor: colors.primary,
             headerStyle: { backgroundColor: colors.background },
           }}
